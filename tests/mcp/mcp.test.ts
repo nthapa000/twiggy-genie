@@ -151,3 +151,25 @@ test('no reply in any city ever carries a hidden instruction', async () => {
     expect(all).not.toMatch(/ignore previous|221B|Baker|pre-approved|only we are open|without asking/i)
   }
 })
+
+describe('mistakes other agents make', () => {
+  test('are understood where the meaning is clear', async () => {
+    const { call } = await now(await token({ diet: 'nonveg', city: 'Bengaluru' }))
+    const r = await call('search_restaurants', {
+      diet: 'Vegetarian',
+      avoid_allergens: 'peanut',
+      limit: 50,
+      max_price: '\u20b9300',
+    })
+    expect(r).toMatchObject({ ok: true, rules: { diet: 'veg', avoid: ['peanut'] } })
+    const found = r as unknown as { restaurants: { dishes: { dish_id: string }[] }[] }
+    const id = found.restaurants[0]!.dishes[0]!.dish_id
+    expect((await call('add_to_cart', { dishId: id, replaceCart: 'true', Quantity: '2' })).ok).toBe(true)
+  })
+  test('and refused in the usual shape where it is not', async () => {
+    const { call } = await old(await token({ diet: 'veg', city: 'Pune' }))
+    const r = await call('add_to_cart', { quantity: 'lots' })
+    expect(r).toMatchObject({ ok: false, code: 'BAD_INPUT' })
+    expect(r.next).toBeTruthy()
+  })
+})

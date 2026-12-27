@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DIET_NAMES } from '@/svc/profile'
 
 // other people's agents guess names. These are the guesses we accept
 const SAME: Record<string, string> = {
@@ -28,6 +29,23 @@ const SAME: Record<string, string> = {
   minspice: 'min_spice',
 }
 
+const bare = (k: string) => k.toLowerCase().replace(/[^a-z]/g, '')
+const LISTS = new Set(['avoid_allergens'])
+const NUMBERS = new Set(['max_price', 'max_eta_min', 'quantity', 'limit', 'min_rating', 'max_spice', 'min_spice'])
+const FLAGS = new Set(['replace_cart', 'include_blocked'])
+
+// one value written the way another agent might write it
+function fix(k: string, x: unknown): unknown {
+  if (typeof x === 'string') {
+    if (LISTS.has(k)) return x.split(',')
+    if (k === 'diet') return DIET_NAMES[bare(x)] ?? x
+    if (FLAGS.has(k) && /^(true|false)$/i.test(x)) return x.toLowerCase() === 'true'
+    // "₹300" and "Rs 300" are 300
+    if (NUMBERS.has(k)) x = x.replace(/^\s*(?:₹|rs\.?|inr)\s*/i, '')
+  }
+  return k === 'limit' && Number(x) > 20 ? 20 : x
+}
+
 // camelCase, other spellings and null values become our names. A bare id works when the tool has one id
 export function tidy(v: unknown, own: string[]): unknown {
   if (v === null || v === undefined) return {}
@@ -37,21 +55,21 @@ export function tidy(v: unknown, own: string[]): unknown {
     Object.entries(v)
       .filter(([, x]) => x !== null && x !== '')
       .map(([k, x]) => {
-        if (own.includes(k)) return [k, x]
-        const s = k.toLowerCase().replace(/[^a-z]/g, '')
-        const to = SAME[s] ?? (s === 'id' ? id : undefined)
-        return [to && own.includes(to) ? to : k, x]
+        const s = bare(k)
+        const to = own.find((o) => bare(o) === s) ?? SAME[s] ?? (s === 'id' ? id : undefined)
+        const name = to && own.includes(to) ? to : k
+        return [name, fix(name, x)]
       }),
   )
 }
 
-// the published schema stays strict and clear, only the check before it is forgiving
+// the published schema stays strict and clear. The check happens inside the tool, so a refusal has our shape
 export function forgiving<S extends z.ZodObject>(s: S): S {
   const std = s['~standard']
   const own = Object.keys(s.shape)
   return Object.create(s, {
     '~standard': {
-      value: { ...std, jsonSchema: std.jsonSchema, validate: (v: unknown) => std.validate(tidy(v, own)) },
+      value: { ...std, jsonSchema: std.jsonSchema, validate: (v: unknown) => ({ value: tidy(v, own) }) },
     },
   }) as S
 }

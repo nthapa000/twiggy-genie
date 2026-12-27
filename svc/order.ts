@@ -5,9 +5,9 @@ import { askAgain } from '@/core/money'
 import type { Ask } from '@/core/money'
 import { canCancel, stageAt, timeline } from '@/core/stage'
 import type { Db } from '@/db/client'
-import { carts, confirmations, orderItems, orders, restaurants } from '@/db/schema'
+import { carts, confirmations, orderItems, orders, restaurants, users } from '@/db/schema'
 import type { User } from './auth'
-import { etaOf, full, lock, present, refuse, sum } from './cart'
+import { etaOf, full, lock, present, sum, unsafe } from './cart'
 import type { Full } from './cart'
 import { Oops, newId } from './oops'
 
@@ -25,7 +25,8 @@ async function sure(db: Db, u: User, f: Full) {
     throw new Oops('RESTAURANT_CLOSED', `${f.place.name} has just closed.`, 'Offer an open place with a similar dish.')
   if (f.place.city !== u.city)
     throw new Oops('TOO_FAR', `${f.place.name} cannot deliver to ${u.city}.`, 'Start again with a place in this city.')
-  for (const r of f.rows) await refuse(db, u, r.dish, f.rules)
+  const clash = unsafe(f.rows, f.rules)
+  if (clash) throw clash
   return f.place
 }
 
@@ -35,6 +36,9 @@ const mark = (u: User, f: Full) =>
     spot: { lat: u.lat, lng: u.lng },
     line: u.line,
     lines: f.rows.map((r) => ({ dishId: r.dish.id, qty: r.qty, price: r.dish.price, guest: r.guest })),
+    diet: f.rules.diet,
+    avoid: f.rules.avoid,
+    budget: u.budget,
   })
 
 async function ask(tx: Db, u: User, f: Full, step: number, now: Date) {
@@ -59,7 +63,7 @@ export async function preview(db: Db, u: User, now = new Date()) {
   return {
     ...c,
     ...present(u, f),
-    deliver_to: `${u.line}, ${u.city}`,
+    deliver_to: u.line.endsWith(u.city) ? u.line : `${u.line}, ${u.city}`,
     checks: [
       `Every dish is ${f.rules.diet}`,
       ...f.rules.avoid.map((a) =>
@@ -94,6 +98,9 @@ async function whyNot(db: Db, u: User, id: string): Promise<Oops> {
 }
 
 export type Placed = {
+  // set only when nothing was ordered yet
+  ok?: false
+  code?: 'NEEDS_SECOND_YES'
   placed: boolean
   message: string
   next: string
@@ -108,8 +115,10 @@ export type Placed = {
   expires_at?: string
 }
 
-export async function place(db: Db, u: User, id: string, now = new Date()): Promise<Placed> {
+export async function place(db: Db, caller: User, id: string, now = new Date()): Promise<Placed> {
   const out = await db.transaction(async (tx): Promise<Placed | null> => {
+    // the profile as it is now, not as it was when the call arrived
+    const [u = caller] = await tx.select().from(users).where(eq(users.id, caller.id))
     // one statement takes the id, so only one of many calls can win
     const [c] = await tx
       .update(confirmations)
@@ -137,6 +146,8 @@ export async function place(db: Db, u: User, id: string, now = new Date()): Prom
     if (why.length > 0 && c.step === 1) {
       const two = await ask(tx, u, f, 2, now)
       return {
+        ok: false,
+        code: 'NEEDS_SECOND_YES',
         placed: false,
         reasons: why,
         total: c.total,
@@ -179,7 +190,7 @@ export async function place(db: Db, u: User, id: string, now = new Date()): Prom
       next: 'Tell the person. Call track_order for updates. It can be cancelled until cooking starts.',
     }
   })
-  if (!out) throw await whyNot(db, u, id)
+  if (!out) throw await whyNot(db, caller, id)
   return out
 }
 

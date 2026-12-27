@@ -13,7 +13,7 @@ const CITY_NAMES: Record<string, string> = {
   poona: 'Pune',
   hyd: 'Hyderabad',
 }
-const DIET_NAMES: Record<string, Diet> = {
+export const DIET_NAMES: Record<string, Diet> = {
   veg: 'veg',
   vegetarian: 'veg',
   vegan: 'veg',

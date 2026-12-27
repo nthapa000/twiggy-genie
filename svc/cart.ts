@@ -83,7 +83,8 @@ export function present(u: User, f: Full) {
   }
 }
 
-export const view = (db: Db, u: User) => db.transaction(async (tx) => present(u, await full(tx, u, await lock(tx, u))))
+export const view = (db: Db, u: User) =>
+  db.transaction(async (tx) => told(present(u, await full(tx, u, await lock(tx, u)))))
 
 // refuses with the reason and with safe dishes to offer instead
 export async function refuse(db: Db, u: User, d: Dish, rules: Rules): Promise<void> {
@@ -98,6 +99,30 @@ export async function refuse(db: Db, u: User, d: Dish, rules: Rules): Promise<vo
       alternatives: instead(all, u, rules, { query: d.name.replace(/\(.*\)/, '').trim() }),
     },
   )
+}
+
+// a dish already in the cart that breaks a rule. Says which one to take out
+export function unsafe(rows: Row[], rules: Rules): Oops | null {
+  const bad = rows.map((r) => ({ r, v: check(r.dish, rules) })).filter((x) => !x.v.ok)
+  if (!bad.length) return null
+  const ids = bad.map((x) => x.r.dish.id)
+  return new Oops(
+    bad[0]?.v.why[0]?.code ?? 'DIET_BLOCK',
+    bad.flatMap((x) => x.v.why.map((w) => w.text)).join(' '),
+    `Tell the person. Remove it with add_to_cart, dish_id ${ids.join(' and ')}, mode "set", quantity 0.`,
+    { remove: ids },
+  )
+}
+
+// what to say about the cart, for an agent that follows "next"
+function told(c: ReturnType<typeof present>) {
+  if (!c.lines.length) return { ...c, message: 'The cart is empty.', next: 'Call search_restaurants to find a dish.' }
+  const over = c.over_budget ? ', above the budget in the profile' : ''
+  return {
+    ...c,
+    message: `${c.lines.length} dishes in the cart, ${c.total} rupees${over}.`,
+    next: 'Call preview_order when the person is ready to order.',
+  }
 }
 
 export async function put(db: Db, u: User, body: unknown) {
@@ -115,7 +140,7 @@ export async function put(db: Db, u: User, body: unknown) {
   const more = { diet: q.diet as Diet | undefined, avoid: norm(q.avoid_allergens ?? []) }
 
   // outside the transaction, because it may look for alternatives
-  const gone = q.mode === 'set' && q.quantity === 0
+  const gone = q.quantity === 0
   if (!gone) {
     await refuse(db, u, d, rulesOf(u, more))
     if (!m.place.open)
@@ -144,8 +169,14 @@ export async function put(db: Db, u: User, body: unknown) {
     // rules said in chat stay with this cart and only get stricter
     const rules = tighten(f.rules, more)
     if (!gone && !check(d, rules).ok) return rules
+    // the new rule is kept, and the person is told what no longer fits
+    const clash = gone ? null : unsafe(f.rows, rules)
+    if (clash) {
+      await tx.update(carts).set({ diet: rules.diet, avoid: rules.avoid }).where(eq(carts.id, cart.id))
+      return clash
+    }
     const had = f.rows.find((r) => r.dish.id === d.id && r.guest === '')?.qty ?? 0
-    const qty = q.mode === 'set' ? q.quantity : had + q.quantity
+    const qty = q.mode === 'set' || gone ? q.quantity : had + q.quantity
     if (qty > 50) return new Oops('BAD_INPUT', 'quantity: at most 50 of one dish', 'Use a smaller number.', {}, 400)
     const key = and(eq(cartItems.cartId, cart.id), eq(cartItems.dishId, d.id), eq(cartItems.guestId, ''))
     if (had > 0 && qty > 0) await tx.update(cartItems).set({ qty }).where(key)
@@ -158,7 +189,7 @@ export async function put(db: Db, u: User, body: unknown) {
       .set({ placeId, diet: rules.diet, avoid: rules.avoid })
       .where(eq(carts.id, cart.id))
       .returning()
-    return present(u, await full(tx, u, cart))
+    return told(present(u, await full(tx, u, cart)))
   })
   if (out instanceof Oops) throw out
   if ('avoid' in out) {

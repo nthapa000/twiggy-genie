@@ -6,7 +6,7 @@ import type { User } from '@/svc/auth'
 import { put, putIn, view } from '@/svc/cart'
 import { menuIn, menuOf, search, searchIn } from '@/svc/catalog'
 import { hit } from '@/svc/limit'
-import { Oops } from '@/svc/oops'
+import { Oops, parse } from '@/svc/oops'
 import { cancel, place, preview, track } from '@/svc/order'
 import { forgiving, outs } from './shapes'
 
@@ -114,7 +114,8 @@ export async function call(t: Tool, u: User, a: Record<string, unknown>) {
   try {
     const d = await db()
     await hit(d, `mcp:${u.id}`, 240, 60)
-    return pack({ ok: true, ...(await t.run(d, u, a)) })
+    const r: { ok?: boolean } = { ok: true, ...(await t.run(d, u, parse(t.input, a))) }
+    return pack(r, r.ok === false)
   } catch (e) {
     if (e instanceof Oops) return pack({ ok: false, code: e.code, message: e.message, next: e.next, ...e.extra }, true)
     console.error(t.name, e)
