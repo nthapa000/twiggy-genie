@@ -77,6 +77,9 @@ describe('fingerprint', () => {
     placeId: 'R001',
     spot: { lat: 12.9, lng: 77.5 },
     line: '1 MG Road',
+    diet: 'veg',
+    avoid: ['peanut', 'soy'],
+    budget: 500,
     lines: [
       { dishId: 'D1', qty: 1, price: 240, guest: null },
       { dishId: 'D2', qty: 2, price: 90, guest: 'g1' },
@@ -92,6 +95,9 @@ describe('fingerprint', () => {
     ['place', { placeId: 'R002' }],
     ['address', { line: '221B Baker Street' }],
     ['spot', { spot: { lat: 12.91, lng: 77.5 } }],
+    ['diet', { diet: 'jain' }],
+    ['allergen to avoid', { avoid: ['peanut', 'soy', 'sesame'] }],
+    ['budget', { budget: 300 }],
   ])('a new %s changes it', (_n, c) => expect(print({ ...o, ...c })).not.toBe(print(o)))
 })
 
