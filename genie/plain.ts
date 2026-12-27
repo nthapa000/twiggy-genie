@@ -8,6 +8,8 @@ import type { Session } from './session'
 
 // ordering with no model at all: used when every model is down or out of quota
 const NTH = /\b(first|second|third) one\b/i
+// "order 12 dal makhani"
+const MANY = /\b(?:order|get me|send|i want|mangwa) (\d+|two|three|four|five|six|seven|eight|nine|ten)\b/i
 const WANTS = /\b(order|get me|i want|i'll have|send|mangwa)\b/i
 
 export function question(s: Session) {
@@ -38,10 +40,11 @@ export async function plain(s: Session, move: Move, usuals: { dish_id: string }[
   if (/\bcancel\b/i.test(t)) return say(s, 'Nothing has changed. To cancel your latest order, say "cancel my order".')
   if (/\b(where|track|status|kahan)\b/i.test(t)) return say(s, (await use(s, 'track_order')).message ?? '')
   const n = t.match(/\b(?:make it|for) (\w+)/i)?.[1]
+  const many = count(n ?? t.match(MANY)?.[1])
   const nth = t.match(NTH)?.[1]?.toLowerCase()
   if (nth) {
     const pick = s.offered[['first', 'second', 'third'].indexOf(nth)]
-    if (pick) return add(s, pick.dish_id, count(n), 'add')
+    if (pick) return add(s, pick.dish_id, many, 'add')
   }
   if (await edit(s, (dish, qty) => add(s, dish, qty, 'set'))) return
   if (move === 'ask') return question(s)
@@ -49,6 +52,6 @@ export async function plain(s: Session, move: Move, usuals: { dish_id: string }[
   const r = await use(s, 'search_restaurants', { query: t })
   const top = s.offered[0]
   // only an exact match is put in the cart without being picked
-  if (r.ok && r.exact && top && WANTS.test(t)) return add(s, top.dish_id, count(n), 'add')
+  if (r.ok && r.exact && top && WANTS.test(t)) return add(s, top.dish_id, many, 'add')
   say(s, r.ok && r.exact ? 'Pick a dish, or say "the second one".' : (r.message ?? ''))
 }

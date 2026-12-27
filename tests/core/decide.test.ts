@@ -12,6 +12,7 @@ describe('ask or act', () => {
     'kuch khana hai',
     'surprise me',
     'bhookh lagi hai',
+    'bhook lagi hai',
     'lunch please',
     'make it two',
     'swap it',

@@ -1,0 +1,31 @@
+name: evals
+# run by hand, because it spends model money
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: The live link to test
+        default: https://twiggy-genie-taupe-psi.vercel.app
+permissions:
+  contents: read
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm evals --base "$BASE"
+        env:
+          BASE: ${{ inputs.base }}
+      - if: always()
+        run: cat evals/results/*.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results

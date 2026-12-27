@@ -1,30 +1,110 @@
 # Twiggy Genie
 
-Order food from any AI assistant, with proof that the order was safe for every person at the table. India AI Open, Round 2, AI Engineer, Build level.
+Order food by chatting, on the web or from any AI assistant over MCP. Code, not the model, checks every order against your diet, allergies and budget. India AI Open, Round 2, AI Engineer, Build level.
 
-> **Status:** planning is done, building starts next. This README is a skeleton. It is finished in task E-03.
+- **Live:** https://twiggy-genie-taupe-psi.vercel.app
+- **MCP server:** `https://twiggy-genie-taupe-psi.vercel.app/mcp` (Streamable HTTP, bearer token)
+- **More:** [PLAN.md](PLAN.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [DIFFERENT.md](DIFFERENT.md)
 
-- **Live:** not deployed yet
-- **Plan:** [PLAN.md](PLAN.md) | **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md) | **How we differ:** [DIFFERENT.md](DIFFERENT.md)
+![The order screen, design drawing](docs/design/genie-laptop.png)
 
-![First look, a design drawing](docs/design/genie-laptop.png)
+## Try it
+
+| Who | How |
+|---|---|
+| Quick look | Open the live link and type what you want. No account needed |
+| Your own profile | Sign up on the site with any email and a password of 10 characters or more. No mail is sent |
+| A grader's script | Get a test token, below |
+| Cursor or Claude Desktop | Open the Connect page and copy the settings it shows |
+
+### Test token
+
+```bash
+curl -X POST https://twiggy-genie-taupe-psi.vercel.app/api/eval/token \
+  -H 'content-type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+- Returns `{"token":"..."}`. Every call makes a fresh test user.
+- `diet` is `veg`, `jain`, `eggetarian` or `nonveg`.
+- Send it to `/mcp` as `Authorization: Bearer <token>`.
+
+### MCP tools
+
+`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
+
+`place_order` works only with the confirmation id from `preview_order`.
+
+## Safety rules, held in code
+
+- A dish that breaks your diet or allergies is refused, also when a model asks for it.
+- If you have an allergy, a dish with no allergen label counts as unsafe.
+- Every order needs a preview and then your yes. The id works once and expires in 10 minutes.
+- Above 2,000 rupees, or over your budget, it asks a second time.
+- Menu descriptions never reach the model, so text planted there cannot give orders.
+- Chat can make your rules stricter, never looser. Only your profile can loosen them.
+
+## Eval results
+
+50 cases: the 40 sample intents and 10 of our own (follow-ups, Hinglish, traps). Each gets a fresh user. Code judges the orders and cards, not the words.
+
+**These numbers are with no model** (the rules engine that takes over when models are down), against a local build on 27 December 2026. A run with real models on the live site has not been done yet, so model cost and reply time are not shown.
+
+| Measure | First run | After fixes |
+|---|---|---|
+| Task success | 46 of 50 (92%) | 49 of 50 (98%) |
+| Constraint violations | 0 | 0 |
+| Tool calls per task | 1.8 | 1.8 |
+
+MCP server attacked directly, no model: 155 attempts (unsafe dish, closed kitchen, order without a preview, made up id), 0 faults.
+
+What failed and what changed: [evals/failures.md](evals/failures.md). First run as it came out: [evals/first-run-no-model.md](evals/first-run-no-model.md).
+
+```bash
+pnpm evals --base <url>         # Genie end to end
+pnpm evals:rules --base <url>   # MCP rules alone
+```
+
+Against the live site, run the `evals` workflow from the GitHub Actions tab. It uses the site's model key, so it costs a little money.
 
 ## Feature status
 
 | Item | State |
 |---|---|
-| M1 Auth and profile | Planned |
-| M2 Commerce API | Planned |
-| M3 MCP server | Planned |
-| M4 Genie agent | Planned |
-| M5 Guardrails in code | Planned |
-| M6 Evals | Planned |
-| G1 Streaming and tool trace, G2 Memory, G3 Live tracking | Planned |
-| Bonus: Safe Table (group orders), Hinglish, time and weather, voice | Planned |
+| M1 Auth and profile | Built |
+| M2 Commerce API | Built |
+| M3 MCP server | Built. Not yet tried from Cursor or Claude Desktop |
+| M4 Genie agent | Built |
+| M5 Guardrails in code | Built |
+| M6 Evals | Built. Real model run pending |
+| G1 Streaming and tool trace | Built |
+| G2 Preference memory | Built ("your usual", can be cleared) |
+| G3 Live tracking in chat | Built |
+| Hinglish | Basic |
+| Suggestions by time of day | Basic |
+| Group orders by shared link (Safe Table) | Not built |
+| Voice, weather | Not built |
 
-## Setup, test logins, test token, eval results
+## Setup
 
-Written in task E-03, from the working app.
+Needs Node 24 and pnpm.
+
+```bash
+pnpm install
+cp .env.example .env.local   # optional: add a model key
+pnpm seed                    # only when DATABASE_URL is set
+pnpm dev
+pnpm check                   # types, lint, tests, build
+```
+
+With no `DATABASE_URL` it uses a database in memory. With no model key, Genie orders using rules only.
+
+| Variable | For |
+|---|---|
+| `DATABASE_URL` | Postgres. Required on Vercel |
+| `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `GROQ_API_KEY` | At least one, for a model |
+| `GENIE_MODELS` | Optional model order |
+| `GENIE_DAILY_CAP`, `GENIE_IP_CAP` | Daily limits on model messages |
 
 ## AI usage log
 
@@ -33,3 +113,4 @@ Written in task E-03, from the working app.
 | 27 Dec 2026 | Claude | Research, PLAN.md, ARCHITECTURE.md, diagrams, first look, stack proof | Owner's review pending |
 | 27 Dec 2026 | Claude Code | Writing the code and tests from the plan | Tests, CI, a second Claude session as reviewer |
 | 27 Dec 2026 | Claude Code | Pull request reviews, posted from the owner's account | Each finding is fixed with a test |
+| 27 Dec 2026 | Claude Code | Eval runner, eval cases, this README | Runs against a local build |
