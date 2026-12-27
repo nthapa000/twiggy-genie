@@ -23,6 +23,18 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - The tests were written and pushed first, all failing, then each rule was added in its own commit.
 - What the tests found: the first search said "not found" for "10 paneer biryanis for the office", and one trap pattern left half a comment behind.
 
+## 27 December 2026: the shop and the MCP server
+
+| Step | What was built |
+|---|---|
+| D-02 | 10 tables, seeded before each deploy. Tests use a real Postgres that lives in memory |
+| A-01, A-02 | Accounts with argon2id, tokens stored only as a hash, the graders' test token |
+| B-01 to B-04 | Safe search with honest messages, cart, preview, place, track, cancel, live updates |
+| P-01 | `/mcp` with 8 typed tools. The same tests run with a 2025 client and a 2026 client |
+
+- **Pull request 1 review** found real holes: "peanuts, milk" lost the peanut, and "haan do kar do" (make it two) counted as yes. 57 failing tests were written first, then the fixes.
+- Checked by hand with the official MCP Inspector against the built server: 8 tools, safe results.
+
 ## First look, before the app
 
 <img src="../design/genie-laptop.png" width="760"> <img src="../design/table-phone.png" width="190">

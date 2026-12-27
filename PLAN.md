@@ -519,7 +519,7 @@ The owner dropped the time limits on 27 December (decision 10): ship fast, build
 - [x] **S-01 Repo and rules.** Public repo, this folder pushed, hook on, CI running types, lint, tests, build and the credit scan. *Done when:* a commit with an AI credit line is refused.
 - [ ] **S-02 App shell on Vercel.** Next.js, Tailwind, fonts, one page, `/api/health`. *Done when:* the live link opens in a private window. *Needs:* S-01 and your Vercel import.
 - [x] **D-01 Know the data.** Profile the dataset: fields, missing values, allergen words, veg labels that disagree with names, opening hours, cities, and what the 40 intents expect. Write `docs/research/dataset.md`. *Done when:* each open question in section 19 has an answer. *Needs:* the zip.
-- [ ] **D-02 Schema and seed.** Tables from ARCHITECTURE.md, a seed that can run twice safely, counts checked (120 and 3,000). *Needs:* D-01, Neon.
+- [x] **D-02 Schema and seed.** Tables from ARCHITECTURE.md, a seed that can run twice safely, counts checked (120 and 3,000). *Needs:* D-01, Neon.
 
 ### G1 Rules, tests first
 
@@ -531,12 +531,12 @@ The owner dropped the time limits on 27 December (decision 10): ship fast, build
 
 ### G2 Commerce and MCP
 
-- [ ] **A-01 Accounts.** Sign up, log in, profile, sessions. *Done when:* user A cannot read anything of user B's. *Covers:* M1.
-- [ ] **A-02 Test token.** Section 8.1. *Done when:* all 4 diets and a bad body behave as written.
-- [ ] **B-01 Catalogue.** Search and menus, checked in code against a copy kept in memory. *Covers:* M2.
-- [ ] **B-02 Cart.** Add, set, remove, one restaurant, guest plates.
-- [ ] **B-03 Preview and place.** Section 9.3. *Done when:* fake, stolen, expired, used and changed ids all fail, and ten racing calls make one order. *Covers:* M3.
-- [ ] **B-04 Track, cancel, stream.** *Covers:* M2, G3.
+- [x] **A-01 Accounts.** Sign up, log in, profile, sessions. *Done when:* user A cannot read anything of user B's. *Covers:* M1.
+- [x] **A-02 Test token.** Section 8.1. *Done when:* all 4 diets and a bad body behave as written.
+- [x] **B-01 Catalogue.** Search and menus, checked in code against a copy kept in memory. *Covers:* M2.
+- [x] **B-02 Cart.** Add, set, remove, one restaurant, guest plates.
+- [x] **B-03 Preview and place.** Section 9.3. *Done when:* fake, stolen, expired, used and changed ids all fail, and ten racing calls make one order. *Covers:* M3.
+- [x] **B-04 Track, cancel, stream.** *Covers:* M2, G3.
 - [ ] **P-01 MCP server.** 8 tools, typed both ways, per-user tokens. *Done when:* a 2025 client and a 2026 client both complete an order on the live link.
 - [ ] **P-02 Real client check.** Inspector by script, then Cursor or Claude Desktop by you. Screenshot in PROGRESS.md.
 

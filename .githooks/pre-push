@@ -1,0 +1,4 @@
+#!/bin/sh
+# quick checks before every push. The full check runs in CI
+npx --no-install prettier --check . >/dev/null || { echo "Push blocked: run pnpm fix" >&2; exit 1; }
+sh tools/credit.sh origin/main..HEAD >/dev/null || exit 1

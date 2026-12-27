@@ -10,6 +10,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "pnpm seed && next build",
     "start": "next start",
     "types": "next typegen && tsc --noEmit",
     "lint": "eslint . && prettier --check .",
