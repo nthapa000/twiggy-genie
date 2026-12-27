@@ -35,8 +35,14 @@ describe('find', () => {
     expect(r.blocked.words).toEqual(['shellfish'])
   })
   test('plurals and sizes do not matter', () => {
-    const r = go('Pune', { query: 'paneer biryanis' })
+    const r = go('Mumbai', { query: 'paneer biryanis' })
+    expect(r.loose).toBe(false)
     expect(r.hits.flatMap((h) => h.dishes).every((x) => x.dish.name.startsWith('Paneer Biryani'))).toBe(true)
+  })
+  test('Pune has no biryani kitchen, so the nearest dishes are marked as not exact', () => {
+    const r = go('Pune', { query: '10 paneer biryanis for the office' })
+    expect(r.loose).toBe(true)
+    expect(r.hits.length).toBeGreaterThan(0)
   })
   test('a cuisine word works as a query', () => {
     expect(new Set(go('Hyderabad', { query: 'south indian food' }).hits.map((h) => h.place.cuisine))).toEqual(
@@ -48,6 +54,18 @@ describe('find', () => {
   })
   test('no dessert kitchen in Hyderabad means an honest empty answer', () =>
     expect(go('Hyderabad', { query: 'dessert' }).hits).toEqual([]))
+  test('a food no kitchen makes gives nothing, not everything', () =>
+    expect(go('Mumbai', { query: 'cheese pizza' }).hits).toEqual([]))
+  test('no Chinese kitchen in Hyderabad: say what is open instead', () => {
+    const r = go('Hyderabad', { cuisine: 'chinese' })
+    expect(r.hits).toEqual([])
+    expect(r.kinds).toEqual(['Biryani', 'Healthy', 'Seafood', 'South Indian'])
+  })
+  test('every Chinese dish has soy, so an allergic person is told why', () => {
+    const r = go('Pune', { query: 'chinese food' }, { diet: 'veg', avoid: ['soy'] })
+    expect(r.hits).toEqual([])
+    expect(r.blocked.words).toContain('soy')
+  })
   test('a place that does not exist is not matched to a stranger', () => {
     expect(go('Bengaluru', { query: 'Spice House 7' }).hits.map((h) => h.place.name)).not.toContain('Dosa Junction 7')
   })
