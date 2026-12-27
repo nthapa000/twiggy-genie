@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+/* green and red mean safety, so the brand uses neither */
+@theme {
+  --color-ink: #2b1026;
+  --color-soft: #6b5466;
+  --color-page: #f5f4f8;
+  --color-line: #ddd8e0;
+  --color-deep: #3d1c37;
+  --color-rim: #5a3252;
+  --color-mute: #d3bfcf;
+  --color-mango: #ffb21a;
+  --color-leaf: #12804a;
+  --color-chilli: #cf2a1e;
+  --font-head: 'Anek Latin Variable', 'Anek Devanagari', sans-serif;
+  --font-body: 'Mukta', sans-serif;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-mango);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
