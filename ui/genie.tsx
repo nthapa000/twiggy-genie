@@ -1,4 +1,5 @@
 'use client'
+import { City } from './city'
 import { useEffect, useRef, useState } from 'react'
 import { rupees } from './api'
 import { Cart } from './cart'
@@ -54,18 +55,7 @@ export function Genie() {
                 ))}
               </div>
               {cities.length > 0 && !g.fixed && (
-                <label className="mt-6 block">
-                  Deliver in{' '}
-                  <select
-                    value={g.city || cities[0]}
-                    onChange={(e) => g.setCity(e.target.value)}
-                    className="rounded border border-line bg-white px-2 py-1"
-                  >
-                    {cities.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
+                <City list={cities} value={g.city || cities[0] || ''} pick={g.setCity} />
               )}
             </>
           ) : (
