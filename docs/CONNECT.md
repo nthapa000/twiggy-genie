@@ -153,3 +153,7 @@ npx @modelcontextprotocol/inspector
 - **The JSON file will not load**: Look for a missing comma or a second mcpServers block.
 - **npx is not recognised**: Install Node.js, then restart the app.
 - **Claude Desktop says the server failed**: Read the log. Windows: `%APPDATA%\Claude\logs`. Mac: `~/Library/Logs/Claude`.
+
+## Change the city later
+
+On the Connect agent page, open **Already set up? Change the city**, paste your token and pick the city. The app using the token needs no change.
