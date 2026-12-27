@@ -1,0 +1,103 @@
+# Decisions, prompts and discussion
+
+Everything decided for this project, newest at the bottom of each list. Add to it, never rewrite it. A changed decision gets a new row that names the old one.
+
+## 1. What the owner asked for
+
+Prompts are copied as written.
+
+**P1, 27 December 2026**
+
+> here is the full detail target even bonus also and we will deploy in it in vercel and ill we using my domain
+>
+> * take reference of Learning Japanese N5 web app for the detail like how we are working, what are my requirement from claude, .claude folder , claude.md etc etc
+>
+> First i want you to make indepth plan of how are we executing and everything and our plan.md in depth
+>
+> * i want the UI of platform sleek and modern AND dont use claude inbuild ui , search for UI / UX of competitors and everything , see research what parts attract users etc
+> * Remeber we need to target all and every evaluation check.ist
+>
+> Also from my iitj-bot repo in github you can find ./architecture-diagram command also have it in repo
+>
+> * and after whole planning of the project , then feed that plan and make architecture diagrams and architecture.md file with all data model tradeoff and diagram (excalidraw time -> mentioned in that command file)
+>
+> Also have a X factor in our application standout from the crowd, build something X factor while also ensuring to satisfying all evaluation checklist
+>
+> * do market analysis and figure out what could be that X factor, search cross market application etc all over the globe and yes do your best
+>
+> * Also create a .md showing how we are different from the others , explaining .claude and diff design aspect, or decision we took, feature we implement , research we did etc etc
+
+## 2. Decisions
+
+| No. | Decision | Why | From |
+|---|---|---|---|
+| 1 | Target every checklist row and all four bonus items | Asked for | P1 |
+| 2 | Work like the N5 app: plan.md, decision.md, status.md, progress page, tests first, fresh reviews | Asked for | P1 |
+| 3 | One pull request per gate, not per task | One day. The N5 app had weeks | Plan |
+| 4 | X factor is the Safe Table with a signed receipt, plus the Arena | Section 4 | Plan |
+| 5 | One Next.js app holds the API, the MCP server and Genie | One set of rules, one deploy | Plan |
+| 6 | The 8 tool names stay exact. Extra needs become optional inputs | The hidden tests use the names | Brief |
+| 7 | The dataset wins over this plan wherever they disagree | We wrote the plan before seeing it | Plan |
+| 8 | AI credit lines stay out of commits. AI use is told in the README | The owner's rule and the contest's rule | N5, brief |
+| 9 | No name, colour or layout that copies Swiggy or Zomato | Twiggy is a made-up brand, and it must stand on its own | Plan |
+
+## 3. Discussion worth keeping
+
+- **The hidden tests use somebody else's agent.** That is why the errors carry a "next" line, and why the MCP part must be perfect before Genie starts.
+- **Half the score is a conversation about the code.** That is why small beats clever.
+- **The domain was once blocked on the campus network** as newly registered. The `vercel.app` link stays in the README as a spare.
+
+## 4. How the choices were made
+
+### X factor
+
+- **Weighed:** Safe Table, Arena, cart card inside Claude, automatic ordering with no yes, calorie coach, price comparison across apps.
+- **Picked:** Safe Table, with the Arena as support.
+- **Why:** it earns bonus points (group orders), and it shows off the guard, which already earns points. It fits India, where one table often has a Jain, a vegetarian and a non-vegetarian.
+- **Costs:** four extra tasks. If the clock slips, the receipt's public page is cut before the table.
+
+### Match score
+
+- **Weighed:** average of all guests, votes, lowest guest only, a mix.
+- **Picked:** 0.7 lowest and 0.3 average.
+- **Why:** an average lets one person suffer. Lowest only ignores everyone else when two places tie.
+- **Costs:** the numbers are our judgement, not measured. They sit in one constant.
+
+### Confirmation id: row in the database or signed token
+
+- **Weighed:** a signed token that carries the cart, or a random id with a saved fingerprint.
+- **Picked:** random id.
+- **Why:** single use needs memory anyway, and a signed token cannot be cancelled when the cart changes.
+- **Costs:** one more table.
+
+### Second yes
+
+- **Weighed:** an extra input such as `confirm_high_value`, or a second id.
+- **Picked:** a second id.
+- **Why:** a stranger's model would just set the extra input to true on the first call. A second id forces a real second step, and the tool signature stays as the brief wrote it.
+- **Costs:** one more state to test.
+
+### Over the default budget
+
+- **Weighed:** refuse, warn, ask again.
+- **Picked:** ask again, the same way as ₹2,000.
+- **Why:** a budget is a wish, an allergy is not. **Open:** the 40 sample intents may show a different expectation. D-01 checks.
+
+### Unknown allergen data
+
+- **Weighed:** allow with a note, or hide.
+- **Picked:** hide from people with an allergy, and say how many were hidden and why.
+- **Costs:** fewer choices for them.
+
+### Order stages
+
+- **Weighed:** a cron job, a queue, the browser asking to move on, or the clock.
+- **Picked:** the clock.
+- **Why:** there is nothing to break. Early stages last 90 seconds so that a tester can still cancel.
+
+### Look
+
+- **Weighed:** a chat app skin, a food app copy with photos, or a design built on the veg mark.
+- **Picked:** the veg mark.
+- **Why:** it is Indian, it already means "checked", and no rival uses it as its main sign, as far as we saw.
+- **Costs:** no photos, so the type and spacing must carry it.
