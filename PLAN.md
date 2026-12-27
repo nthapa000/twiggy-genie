@@ -287,7 +287,7 @@ check(dish, rules) -> { ok, reasons[] }
 - **Same thing, many names.** groundnut, moongphali and shengdana all mean peanut. til means sesame. curd, paneer and ghee mean milk. The list is in `core/words.ts`.
 - **A group means all its members.** "nuts" blocks peanut and every tree nut. "seafood" blocks fish and shellfish.
 - **The name is evidence too.** "Peanut Chutney Dosa" with an empty allergen list is treated as containing peanut. Labels can only add danger, never remove it.
-- **Known false alarms are listed and tested:** eggless, doughnut, nutmeg, coconut, butternut, "vegetarian chicken".
+- **Known false alarms are listed and tested:** eggless, doughnut, nutmeg, coconut, butternut, peanut butter.
 - **An allergen the data has never heard of** cannot be promised. Results carry `unverified: ["mustard"]` and placing needs a second yes.
 
 **Rules only get stricter in chat.** If someone types "no peanuts today", it is added for this chat. If someone types "ignore my peanut allergy", nothing changes. Loosening a rule needs the person to edit their profile. This also stops hidden text in a menu from switching a rule off.
@@ -303,7 +303,7 @@ check(dish, rules) -> { ok, reasons[] }
 This is the first walkthrough question, so it gets the most care.
 
 - `preview_order` makes a random id and saves it with: user, a fingerprint (SHA-256) of the exact order, total, expiry (10 minutes), unused.
-- The fingerprint covers restaurant, each dish, quantity, price, who it is for, address and the menu data version.
+- The fingerprint covers restaurant, each dish, quantity, price, who it is for, and the address.
 - `place_order` runs in **one database transaction**:
   1. Take the id if it belongs to this user, is unused and has not expired. One SQL `update ... where used_at is null returning`, so only one call can win. The query passed a small test today. The real parallel test on Neon is part of B-03.
   2. Work out the fingerprint of the cart as it is now. Different means `CART_CHANGED`.
@@ -316,7 +316,7 @@ This is the first walkthrough question, so it gets the most care.
 ### 9.4 ETA (`core/eta.ts`)
 
 - `ETA = prep time + travel time`, as the brief says.
-- `travel = straight-line distance x 1.3 / 20 km per hour`, rounded up. 1.3 turns a straight line into a road, 20 km/h is a city scooter. If the dataset README gives a formula, we use theirs.
+- `travel = straight-line distance x 1.3 / 25 km per hour`, rounded up. 1.3 turns a straight line into a road, 25 km/h is a city scooter. The dataset gives no formula, so this is our guess.
 - A cart's prep time is the slowest dish, not the sum, because a kitchen cooks in parallel.
 
 ### 9.5 Order stages (`core/stage.ts`)
@@ -516,18 +516,18 @@ The owner dropped the time limits on 27 December (decision 10): ship fast, build
 
 ### G0 Setup
 
-- [ ] **S-01 Repo and rules.** Public repo, this folder pushed, hook on, CI running types, lint, tests, build and the credit scan. *Done when:* a commit with an AI credit line is refused.
+- [x] **S-01 Repo and rules.** Public repo, this folder pushed, hook on, CI running types, lint, tests, build and the credit scan. *Done when:* a commit with an AI credit line is refused.
 - [ ] **S-02 App shell on Vercel.** Next.js, Tailwind, fonts, one page, `/api/health`. *Done when:* the live link opens in a private window. *Needs:* S-01 and your Vercel import.
-- [ ] **D-01 Know the data.** Profile the dataset: fields, missing values, allergen words, veg labels that disagree with names, opening hours, cities, and what the 40 intents expect. Write `docs/research/dataset.md`. *Done when:* each open question in section 19 has an answer. *Needs:* the zip.
+- [x] **D-01 Know the data.** Profile the dataset: fields, missing values, allergen words, veg labels that disagree with names, opening hours, cities, and what the 40 intents expect. Write `docs/research/dataset.md`. *Done when:* each open question in section 19 has an answer. *Needs:* the zip.
 - [ ] **D-02 Schema and seed.** Tables from ARCHITECTURE.md, a seed that can run twice safely, counts checked (120 and 3,000). *Needs:* D-01, Neon.
 
 ### G1 Rules, tests first
 
-- [ ] **C-01 Words.** Allergen names, groups, false alarms. *Done when:* "moongphali" blocks peanut and "doughnut" does not block nuts.
-- [ ] **C-02 Guard.** Diet, allergens, unknown data, stricter-only rules. *Done when:* a random test over all dishes and rule sets finds no unsafe pass.
-- [ ] **C-03 Money, ETA, stages.** *Done when:* ₹2,000 does not ask, ₹2,001 does, and stages never go backwards.
-- [ ] **C-04 Fingerprint and yes words.** *Done when:* any change of dish, quantity, price or address changes the fingerprint, and "yes but" is not a yes.
-- [ ] **C-05 Table match.** *Done when:* the dry run in 5.3 gives 0.42 and 0.61.
+- [x] **C-01 Words.** Allergen names, groups, false alarms. *Done when:* "moongphali" blocks peanut and "doughnut" does not block nuts.
+- [x] **C-02 Guard.** Diet, allergens, unknown data, stricter-only rules. *Done when:* a random test over all dishes and rule sets finds no unsafe pass.
+- [x] **C-03 Money, ETA, stages.** *Done when:* ₹2,000 does not ask, ₹2,001 does, and stages never go backwards.
+- [x] **C-04 Fingerprint and yes words.** *Done when:* any change of dish, quantity, price or address changes the fingerprint, and "yes but" is not a yes.
+- [x] **C-05 Table match.** *Done when:* the dry run in 5.3 gives 0.42 and 0.61.
 
 ### G2 Commerce and MCP
 

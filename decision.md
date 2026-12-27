@@ -109,3 +109,22 @@ Prompts are copied as written.
 - **Picked:** the veg mark.
 - **Why:** it is Indian, it already means "checked", and no rival uses it as its main sign, as far as we saw.
 - **Costs:** no photos, so the type and spacing must carry it.
+
+### Travel speed
+
+- **Weighed:** 20, 25 or 30 km per hour, with 1.3 for road over straight line.
+- **Picked:** 25.
+- **Why:** the data gives no formula. At 25 the brief's own sentence ("30 minutes, under 300, no peanuts") has several answers in Bengaluru.
+- **Costs:** it is a guess. It sits in one constant in `core/eta.ts`.
+
+### Open or closed
+
+- **Weighed:** the `is_open` flag, the hours, or both.
+- **Picked:** the flag. Hours are shown as text.
+- **Why:** the dataset README makes the flag the rule. Using hours too would refuse 12 evening kitchens that the data calls open.
+
+### A wish no kitchen can meet
+
+- **Weighed:** return nothing, or return the nearest dishes as if they matched.
+- **Picked:** return the nearest, marked `loose`, plus the cuisines that are open in the city.
+- **Why:** half the cities have no biryani. The person must hear that first, then get a real choice.

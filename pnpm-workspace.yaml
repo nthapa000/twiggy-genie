@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@ai-sdk/gateway@4.0.181'
+  - '@ai-sdk/react@4.0.217'
+  - ai@7.1.21
+  - postgres@4.4.0
