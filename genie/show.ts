@@ -1,7 +1,15 @@
 import type { CartView, Event, Plate } from './events'
 import type { Reply } from './shop'
 
-type Dish = { dish_id: string; name: string; price: number; spice: number; eta_min?: number; restaurant?: string }
+type Dish = {
+  dish_id: string
+  name: string
+  price: number
+  spice: number
+  eta_min?: number
+  restaurant?: string
+  type: Plate['type']
+}
 type Found = Reply & {
   seen?: { places: number; open: number; safe: number }
   restaurants?: { name: string; dishes: Dish[] }[]
@@ -19,6 +27,7 @@ const plate = (d: Dish, place: string): Plate => ({
   spice: d.spice,
   place,
   eta: d.eta_min,
+  type: d.type,
 })
 
 // one order comes from one kitchen: the cart's own, or else two places with a few dishes each

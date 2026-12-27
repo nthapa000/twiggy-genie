@@ -48,7 +48,16 @@ export function Connect() {
   )
   return (
     <div className="space-y-6">
-      <p>Use Genie from your own AI app. First make a test token. It is a fresh person with an empty cart.</p>
+      <p>Order food from your own AI app. It reaches the same kitchens and the same safety rules as this site.</p>
+      <section>
+        <h2 className="font-head text-2xl font-bold">How to use it</h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>Fill in the form below and press Make a token.</li>
+          <li>Copy the block for your app, further down. Your token is already in it.</li>
+          <li>Paste it in the file named above the block, save, and restart the app.</li>
+          <li>Check that eight tools appear, then ask for food.</li>
+        </ol>
+      </section>
       <form onSubmit={make} className="space-y-3">
         <Choose label="Diet" name="diet">
           {DIETS}
@@ -79,6 +88,18 @@ export function Connect() {
         <h2 className="font-head text-2xl font-bold">Claude Desktop</h2>
         <p>Put this in claude_desktop_config.json. It needs Node on your computer.</p>
         <Code>{claude}</Code>
+      </section>
+      <section>
+        <h2 className="font-head text-2xl font-bold">Try saying</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Find me paneer under 300 and add one.</li>
+          <li>Show me the order before you place it.</li>
+          <li>Yes, place it. Then tell me where it is.</li>
+          <li>Cancel my order.</li>
+        </ul>
+        <p className="mt-2">
+          It cannot order anything you are allergic to, and it must show you a preview before it places an order.
+        </p>
       </section>
       <section>
         <h2 className="font-head text-2xl font-bold">MCP Inspector</h2>

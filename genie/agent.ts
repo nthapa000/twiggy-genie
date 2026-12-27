@@ -1,6 +1,7 @@
 import { hasToolCall, isStepCount, streamText, tool } from 'ai'
 import type { LanguageModel, ModelMessage, ToolSet } from 'ai'
 import { z } from 'zod'
+import { tidy } from '@/core/tidy'
 import { allowed } from './gate'
 import { say, use } from './session'
 import type { Session } from './session'
@@ -59,8 +60,9 @@ export async function run(
         if (part.type === 'text-delta') say(s, part.text)
         if (part.type === 'tool-call' && part.toolName === 'ask_user') {
           const q = askUser.inputSchema as z.ZodType<{ question: string; options: string[] }>
-          s.emit({ type: 'ask', ...q.parse(part.input) })
-          s.spoken += (part.input as { question: string }).question
+          const { question, options } = q.parse(part.input)
+          s.emit({ type: 'ask', question: tidy(question), options })
+          s.spoken += tidy(question)
           asked = true
           // the next yes answers this question, not an older card
           s.pending = null

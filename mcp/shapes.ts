@@ -105,6 +105,7 @@ const cart = {
         price: z.number(),
         quantity: z.number(),
         line_total: z.number(),
+        type: z.enum(['veg', 'egg', 'nonveg']),
         spice: z.number(),
         problem: z.string().optional().describe('this dish now breaks a rule, so take it out'),
       }),

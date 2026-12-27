@@ -80,6 +80,7 @@ export function present(u: User, f: Full) {
       quantity: r.qty,
       line_total: r.dish.price * r.qty,
       spice: r.dish.spice,
+      type: r.dish.veg,
       ...problem(r.dish),
     })),
     total: t,

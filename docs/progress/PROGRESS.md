@@ -101,6 +101,22 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - Kadai Paneer was added, "jain" was said later, and only "make it 2" revealed that it no longer fitted.
 - The cart now marks such a dish with the reason as soon as the rule arrives. Ordering it was already refused.
 
+## 27 December 2026: long dashes in replies
+
+- The model joined sentences with a long dash. The reply is now cleaned in code, also when it arrives in pieces.
+
+## 27 December 2026: how to connect an agent
+
+- The navigation says "Connect agent" and has more room. The page lists the steps and things to say.
+- The same guide is in docs/CONNECT.md.
+
+## 27 December 2026: the green mark and meat allergies
+
+- A veg Medu Vada asked for a second yes because no restaurant lists "chicken".
+- A cart of only veg dishes now counts meat as checked. Other unlisted allergens still ask twice.
+- Every dish was drawn with a green mark, chicken too. Dishes, cart and order card now show veg, egg or meat.
+- The connect guide says why `/mcp` refuses a browser.
+
 ## 27 December 2026: suggestions by weather and time
 
 - The home screen now offers dishes for the hour in India, and puts spicy food first in rain and dessert first in heat.

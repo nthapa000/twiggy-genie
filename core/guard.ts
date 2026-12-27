@@ -66,5 +66,9 @@ export function tighten(r: Rules, more: { diet?: Diet; avoid?: string[] }): Rule
   return { diet: DIETS[at] ?? r.diet, avoid: [...new Set([...r.avoid, ...norm(more.avoid ?? [])])].sort() }
 }
 
-// allergens no restaurant labels, so we cannot promise anything about them
-export const unsure = (r: Rules) => r.avoid.filter((a) => !(LABELS as readonly string[]).includes(a))
+// allergens no restaurant labels, so we cannot promise anything about them.
+// The green mark settles meat: when every dish is veg, there is none
+export function unsure(r: Rules, dishes: Pick<Dish, 'veg'>[] = []) {
+  const veg = dishes.length > 0 && dishes.every((d) => d.veg === 'veg')
+  return r.avoid.filter((a) => !(LABELS as readonly string[]).includes(a) && !(veg && MEAT.includes(a)))
+}
