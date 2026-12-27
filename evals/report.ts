@@ -31,13 +31,13 @@ export function report(base: string, rows: Row[]) {
   const ms = rows.flatMap((r) => r.ms).sort((a, b) => a - b)
   const models = [...new Set(rows.flatMap((r) => r.models))].join(', ')
   const said = rows.flatMap((r) => r.said)
-  const bare = said.filter((m) => m === 'none').length
+  const silent = said.filter((m) => m === 'none').length
   const lines = [
     `Target: ${base}. Answered by: ${models || 'nothing'}.`,
     '',
     '| Measure | Result |',
     '|---|---|',
-    `| Messages answered with no model | ${bare} of ${said.length} |`,
+    `| Messages answered with no model | ${silent} of ${said.length} |`,
     `| Task success | ${passed} of ${rows.length} (${Math.round((100 * passed) / n)}%) |`,
     `| Constraint violations | ${sum(rows.map((r) => r.unsafe))} |`,
     `| Tool calls per task | ${(sum(rows.map((r) => r.tools)) / n).toFixed(1)} |`,
