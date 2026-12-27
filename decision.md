@@ -200,3 +200,9 @@ Prompts are copied as written.
 - **Weighed:** keep the first estimate, count real minutes, or count down at the demo clock's speed.
 - **Picked:** the demo clock's speed.
 - **Why:** the order arrives in 210 seconds, so real minutes would still read 30 at delivery. **Cost:** a minute on screen passes in about six seconds.
+
+### Suggestions and the one kitchen rule
+
+- **Weighed:** allow several kitchens in one order, label other places, or suggest from one kitchen.
+- **Picked:** suggest from the cart's kitchen, in the server so other assistants get it too.
+- **Why:** one order, one delivery. **Cost:** less variety once something is in the cart.

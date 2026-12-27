@@ -1,3 +1,4 @@
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { km, travel } from '@/core/eta'
 import { find } from '@/core/find'
@@ -7,7 +8,7 @@ import { because, check, tighten, unsure } from '@/core/guard'
 import type { Diet, Dish, Menu, Rules } from '@/core/types'
 import { norm } from '@/core/words'
 import type { Db } from '@/db/client'
-import { dishes, restaurants } from '@/db/schema'
+import { carts, dishes, restaurants } from '@/db/schema'
 import type { User } from './auth'
 import { Oops, parse } from './oops'
 
@@ -48,15 +49,15 @@ export const show = (d: Dish, eta?: number) => ({
   rating: Number(d.rating.toFixed(1)),
   ...(eta === undefined ? {} : { eta_min: eta }),
 })
-const row = (h: Hit) => ({
+const row = (h: Hit, n: number) => ({
   id: h.place.id,
   name: h.place.name,
   cuisine: h.place.cuisine,
   rating: Number(h.place.rating.toFixed(1)),
   open: h.place.open,
   eta_min: h.eta,
-  dishes: h.dishes.map((p) => show(p.dish, p.eta)),
-  more_matching_dishes: h.more,
+  dishes: h.dishes.slice(0, n).map((p) => show(p.dish, p.eta)),
+  more_matching_dishes: h.more + Math.max(0, h.dishes.length - n),
 })
 
 const spice = z.coerce.number().min(0).max(5).optional()
@@ -78,8 +79,22 @@ export const searchIn = z.object({
   limit: z.coerce.number().int().min(1).max(20).default(5),
 })
 
-// safe dishes close to the one that was refused
-export function instead(all: Menu[], u: User, rules: Rules, wish: Wish, n = 3) {
+// the kitchen the open cart is tied to, if it has one
+export async function cartPlace(db: Db, u: User) {
+  const [c] = await db
+    .select({ place: carts.placeId })
+    .from(carts)
+    .where(and(eq(carts.userId, u.id), eq(carts.state, 'open')))
+  return c?.place ?? null
+}
+
+type Alt = ReturnType<typeof show> & { restaurant?: string }
+
+// safe dishes close to the one that was refused, from the same kitchen when it has any
+export function instead(all: Menu[], u: User, rules: Rules, wish: Wish, n = 3, at?: string): Alt[] {
+  const own = all.filter((m) => m.place.id === at)
+  const same = own.length ? instead(own, u, rules, wish, n) : []
+  if (same.length) return same
   const near = (w: Wish) => find(all, w, rules, u, 1).hits.flatMap((h) => h.dishes)
   const word = wish.query?.split(' ').at(-1)
   const list: Pick[] = [
@@ -111,7 +126,11 @@ export async function search(db: Db, u: User, body: unknown) {
   // rules from the profile, the fields and the sentence, whichever is strictest
   const rules = tighten(rulesOf(u, { diet: q.diet, avoid: norm(q.avoid_allergens ?? []) }), said)
   const all = await inCity(db, u)
-  const f = find(all, wish, rules, u)
+  // one order comes from one kitchen, so the cart's own kitchen goes first
+  const mine = await cartPlace(db, u)
+  const f = find(all, wish, rules, u, 6)
+  f.hits.sort((a, b) => Number(b.place.id === mine) - Number(a.place.id === mine))
+  const own = f.hits[0]?.place.id === mine ? f.hits[0]?.place.name : undefined
   const what = q.query ?? q.cuisine ?? 'that'
   const saved = { diet: u.diet, avoid: norm(u.allergens) }
   const why = f.blocked.words.map((w) => because(w, saved))
@@ -139,12 +158,15 @@ export async function search(db: Db, u: User, body: unknown) {
     message = `Nothing in ${u.city} matches "${what}" exactly${f.unknown.length ? ` (not on any menu: ${f.unknown.join(', ')})` : ''}. These are the nearest.`
     next = 'Say first that there is no exact match, then offer these.'
   }
+  if (own)
+    next = `The cart is from ${own}. Offer only its dishes. Another kitchen means emptying the cart, so ask first.`
   return {
     message,
     next,
+    ...(own ? { cart_restaurant: own } : {}),
     exact: !none && !f.loose,
-    restaurants: f.hits.slice(0, q.limit).map(row),
-    alternatives: none ? instead(all, u, rules, wish) : [],
+    restaurants: f.hits.slice(0, q.limit).map((h) => row(h, h.place.id === mine ? 6 : 3)),
+    alternatives: none ? instead(all, u, rules, wish, 3, mine ?? undefined) : [],
     blocked: { count: f.blocked.count, because: f.blocked.words, why },
     closed: f.closed.map((p) => p.name),
     seen: f.seen,

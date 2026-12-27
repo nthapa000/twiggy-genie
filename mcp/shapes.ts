@@ -138,6 +138,7 @@ export const outs = {
       .optional(),
     blocked: z.object({ count: z.number(), because: z.array(z.string()), why: z.array(z.string()) }).optional(),
     closed: z.array(z.string()).optional(),
+    cart_restaurant: z.string().optional().describe('the cart is from this place. Offer its dishes first'),
     cuisines_open_here: z.array(z.string()).optional(),
   }),
   menu: z.looseObject({
