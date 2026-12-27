@@ -1,6 +1,6 @@
 import { asc, desc, eq } from 'drizzle-orm'
 import { decide } from '@/core/decide'
-import { isYes } from '@/core/yes'
+import { isCancel, isYes } from '@/core/yes'
 import type { Db } from '@/db/client'
 import { messages } from '@/db/schema'
 import type { User } from '@/svc/auth'
@@ -73,6 +73,10 @@ export async function turn(t: Turn) {
     else if (yes || (s.pending && isYes(t.text))) {
       s.asked = false
       await confirm(s)
+    } else if (s.pending && isCancel(t.text)) {
+      // the card on screen is what they mean, not an order already placed
+      s.pending = null
+      say(s, 'Closed that card. Nothing was ordered, and earlier orders are unchanged.')
     } else spent = await answer(s, t.models)
     await save(s)
     // oldest first, so the reply sorts after the message

@@ -120,6 +120,19 @@ describe('the yes gate', () => {
     expect(done.all('order')[0]).toMatchObject({ status: 'PLACED', total: d.price * 2 })
     expect(await mine(u)).toHaveLength(1)
   })
+  test('a yes to a question asked after the card places nothing', async () => {
+    const u = await person(),
+      say = await chat(u),
+      d = dish('Bengaluru', 'Masala Dosa')
+    const m = actor(
+      { use: [['add_to_cart', { dish_id: d.id, quantity: 1 }]] },
+      { use: [['preview_order', {}]] },
+      { use: [['ask_user', { question: 'Want a drink too?', options: ['Yes', 'No'] }]] },
+    )
+    await say('masala dosa', [m.model])
+    await say('yes', [actor({ say: 'Which drink?' }).model])
+    expect(await mine(u)).toEqual([])
+  })
   test('a yes with nothing on screen orders nothing', async () => {
     const u = await person(),
       say = await chat(u)

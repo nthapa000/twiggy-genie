@@ -6,6 +6,7 @@ import type { Db } from '@/db/client'
 import { chats } from '@/db/schema'
 import type { Offer, Pending } from '@/db/schema'
 import type { User } from '@/svc/auth'
+import { hold } from '@/svc/cart'
 import { newId } from '@/svc/oops'
 import type { Event } from './events'
 import { remember, withRules } from './gate'
@@ -52,6 +53,7 @@ export async function start(
   const c = await load(db, u, id)
   const said = read(text)
   const rules = remember({ diet: c.diet ?? 'nonveg', avoid: c.avoid }, said, text)
+  if (rules.diet !== 'nonveg' || rules.avoid.length) await hold(db, u, rules)
   const s: Session = {
     db,
     u,
@@ -96,7 +98,13 @@ export async function use(s: Session, tool: string, args: Record<string, unknown
     }
   if (tool === 'add_to_cart' && r.ok) s.pending = null
   if (tool === 'preview_order' && r.ok)
-    s.pending = { id: r.confirmation_id as string, total: r.total as number, step: 1 }
+    s.pending = {
+      id: r.confirmation_id as string,
+      total: r.total as number,
+      step: 1,
+      to: r.deliver_to as string,
+      checks: r.checks as string[],
+    }
   for (const e of show(tool, r)) {
     if (e.type === 'plates')
       s.offered = e.plates.map((p) => ({ dish_id: p.dish_id, name: p.name, price: p.price, place: p.place }))

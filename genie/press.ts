@@ -5,6 +5,8 @@ export type Press = { action: 'add' | 'set' | 'preview'; dish_id?: string; quant
 
 // a button on the screen. It goes through the same tools and rules as speech, with no model
 export async function press(s: Session, p: Press) {
+  // a tap changes the subject, so an older card can no longer be said yes to
+  s.pending = null
   if (p.action === 'preview') return use(s, 'preview_order')
   const r = await use(s, 'add_to_cart', {
     dish_id: p.dish_id,

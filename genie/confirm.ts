@@ -11,10 +11,12 @@ export async function confirm(s: Session) {
   if (r.ok && r.placed) return say(s, r.message ?? 'Placed.')
   if (r.confirmation_id) {
     // above 2,000, over budget or an unchecked allergen: ask once more
-    s.pending = { id: r.confirmation_id as string, total: r.total as number, step: 2 }
+    s.pending = { ...p, id: r.confirmation_id as string, total: r.total as number, step: 2 }
     const cart = await s.shop.run('view_cart')
-    s.emit(preview(cart, s.pending.id, true))
+    // the same cart, so the address and checks of the first card still hold
+    s.emit(preview({ ...cart, deliver_to: p.to, checks: p.checks }, s.pending.id, true))
     return say(s, `${r.message ?? ''} Say yes once more to place it.`)
   }
-  say(s, `${r.message ?? 'That did not work.'} Nothing was ordered.`)
+  const tail = r.code === 'CONFIRMATION_USED' ? '' : ' Nothing was ordered.'
+  say(s, `${r.message ?? 'That did not work.'}${tail}`)
 }

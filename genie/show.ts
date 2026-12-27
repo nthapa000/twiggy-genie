@@ -54,10 +54,7 @@ export function show(tool: string, r: Reply): Event[] {
     case 'view_cart':
       return [trace(`Cart total ${total} rupees`), { type: 'cart', cart: r as unknown as CartView }]
     case 'preview_order':
-      return [
-        trace(`Checked every rule again, total ${total} rupees`),
-        preview(r, r.confirmation_id as string, r.second_yes_needed === true),
-      ]
+      return [trace(`Checked every rule again, total ${total} rupees`), preview(r, r.confirmation_id as string, false)]
     case 'place_order':
       return r.placed
         ? [

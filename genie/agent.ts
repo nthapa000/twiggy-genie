@@ -62,6 +62,8 @@ export async function run(
           s.emit({ type: 'ask', ...q.parse(part.input) })
           s.spoken += (part.input as { question: string }).question
           asked = true
+          // the next yes answers this question, not an older card
+          s.pending = null
         }
         if (part.type === 'finish-step') {
           spent.tokIn += part.usage.inputTokens ?? 0

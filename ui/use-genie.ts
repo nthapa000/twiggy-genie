@@ -28,6 +28,7 @@ export function useGenie() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [city, setCity] = useState('')
+  const [fixed, setFixed] = useState(false)
   const chat = useRef<string | undefined>(undefined)
   const next = useRef(0)
 
@@ -35,6 +36,12 @@ export function useGenie() {
   useEffect(() => {
     call<CartView>('/api/cart')
       .then(setCart)
+      .catch(() => {})
+    call<{ user: { city: string; guest: boolean } }>('/api/me')
+      .then((r) => {
+        setCity(r.user.city)
+        setFixed(!r.user.guest)
+      })
       .catch(() => {})
   }, [])
 
@@ -74,6 +81,7 @@ export function useGenie() {
     error,
     city,
     setCity,
+    fixed,
     say: (text: string) => send('/api/genie', { text }, text),
     yes: (confirmation_id: string) => send('/api/genie/confirm', { confirmation_id }, 'Yes'),
     press: (body: Record<string, unknown>, you: string) => send('/api/genie/press', body, you),

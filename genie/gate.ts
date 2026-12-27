@@ -1,6 +1,7 @@
 import { tighten } from '@/core/guard'
 import type { Read } from '@/core/read'
 import type { Diet, Rules } from '@/core/types'
+import { mayCancel } from '@/core/yes'
 import { LABELS } from '@/core/words'
 
 // what the model may do is decided here, not by the model
@@ -8,7 +9,7 @@ export function allowed(tool: string, text: string): boolean {
   // only a plain yes places an order, and code does that itself
   if (tool === 'place_order') return false
   // cancelling cannot be undone, so the person has to have said it
-  return tool !== 'cancel_order' || /cancel|radd|रद्द/i.test(text)
+  return tool !== 'cancel_order' || mayCancel(text)
 }
 
 const KNOWN: readonly string[] = [...LABELS, 'fish', 'sesame', 'mustard']

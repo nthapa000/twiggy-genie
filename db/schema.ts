@@ -173,7 +173,7 @@ export const orderItems = pgTable(
   (t) => [primaryKey({ columns: [t.orderId, t.dishId, t.guestId] })],
 )
 
-export type Pending = { id: string; total: number; step: 1 | 2 }
+export type Pending = { id: string; total: number; step: 1 | 2; to?: string; checks?: string[] }
 export type Offer = { dish_id: string; name: string; price: number; place: string }
 
 // what Genie must know between messages. Kept here, so a browser cannot change it

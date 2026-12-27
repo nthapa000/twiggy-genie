@@ -53,16 +53,15 @@ export function Genie() {
                   </button>
                 ))}
               </div>
-              {cities.length > 0 && (
+              {cities.length > 0 && !g.fixed && (
                 <label className="mt-6 block">
                   Deliver in{' '}
                   <select
-                    value={g.city}
+                    value={g.city || cities[0]}
                     onChange={(e) => g.setCity(e.target.value)}
                     className="rounded border border-line bg-white px-2 py-1"
                   >
-                    <option value="">{cities[0]}</option>
-                    {cities.slice(1).map((c) => (
+                    {cities.map((c) => (
                       <option key={c}>{c}</option>
                     ))}
                   </select>
