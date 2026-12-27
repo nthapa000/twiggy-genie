@@ -20,7 +20,10 @@ export function Track({ id }: { id: string }) {
   const box = useRef<HTMLElement>(null)
   // it grows once the first stage arrives, so bring it into view then
   const ready = o !== null
-  useEffect(() => box.current?.scrollIntoView({ block: 'nearest' }), [ready])
+  // braces matter: an effect's return value is run as its cleanup
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: 'nearest' })
+  }, [ready])
 
   useEffect(() => {
     const feed = new EventSource(`/api/orders/${id}/stream`)

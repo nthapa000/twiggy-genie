@@ -84,3 +84,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - "Your saved food restriction" told nobody anything. A refusal now says the allergy list, the diet, or what was asked in chat.
 - The order page showed the first estimate until delivery. It now counts down on the demo clock.
+
+## 27 December 2026: leaving an order page crashed the app
+
+- Opening an order and moving to another page showed "This page couldn't load".
+- One effect returned what scrollIntoView gave back, a promise in new Chrome, and React tried to call it.
