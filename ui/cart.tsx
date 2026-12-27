@@ -1,5 +1,4 @@
 'use client'
-import Link from 'next/link'
 import { rupees } from './api'
 import { useGuest } from './signin'
 import { Share } from './share'
