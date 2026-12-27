@@ -14,6 +14,7 @@ export default ts.config(
     },
   },
   { files: ['**/*.tsx'], plugins: { 'react-hooks': hooks }, rules: hooks.configs.recommended.rules },
+  { files: ['tests/**', 'e2e/**'], rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
   {
     // the rules must stay plain functions: no database, network, model or clock
     files: ['core/**/*.ts'],
