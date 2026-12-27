@@ -35,10 +35,48 @@ curl -X POST https://genie.nishantthapa.dev/api/eval/token \
 
 `place_order` works only with the confirmation id from `preview_order`.
 
+## What it does
+
+| Feature | What you get | Try it |
+|---|---|---|
+| Order by chat | Say the dish, price and time. It asks one question if that is not enough | "masala dosa under 300" |
+| Edit in the same chat | Add, change the quantity, swap or remove, then see the new total | "make it two" |
+| Review, then yes | A card with the dishes, total, delivery time and the rules checked. Nothing is ordered without your yes | "order it" |
+| Accounts | Anyone can browse, fill a cart and see price and time. Placing an order needs a login, and your cart comes with you | Press Log in |
+| Your food rules | Diet, allergies, budget, city and address | Profile, top right |
+| Safety checks | Every dish is checked in code. Green, orange and red marks show veg, egg and chicken or other meat | Set "peanut" in Profile |
+| Live trace | Each step Genie takes appears as it happens | Watch any reply |
+| Tracking | Placed, accepted, preparing, out for delivery, delivered. It runs on a demo clock, and you can cancel before cooking starts | After an order |
+| Your usual | A dish you ordered twice is remembered, and you can clear it | Profile |
+| Any AI assistant | Eight MCP tools with the same checks as the site | Connect agent |
+
+## Bonus features
+
+### Voice
+- Press the mic and speak. A level meter shows that it hears you, and it stops after a short pause.
+- Your words appear in the box. Nothing is sent until you press Send, so a misheard "yes" cannot place an order.
+- "Hear the reply" reads the answer aloud.
+- Speech is handled by Sarvam through our server. Calls are capped and no audio is stored by us.
+
+### Hinglish
+- "kuch teekha khilao" (something spicy), "kuch meetha" (dessert), "sasta" (up to 200 rupees), "jaldi" (within 30 minutes).
+- "bina pyaaz", "dahi nahi" (leave it out), "shakahari" (vegetarian).
+- A number you say wins over "sasta" or "jaldi". This covers everyday food words, not all of Hindi.
+
+### Suggestions by time and weather
+- Different dishes at breakfast, lunch, snack time, dinner and late night, with the temperature in your city.
+- Rain adds something spicy. A day of 34 degrees or more adds something cool.
+- Only dishes that an open kitchen in your city serves are offered.
+
+### Small things
+- **Share my cart:** the button makes a link that opens your dishes, quantities and total. Friends can only look, and nothing about you is in the link.
+- **A food joke** on the home screen, with "Another" for the next one.
+
 ## Safety rules, held in code
 
 - A dish that breaks your diet or allergies is refused, also when a model asks for it.
 - If you have an allergy, a dish with no allergen label counts as unsafe.
+- Only an account or a grader's test token can place an order. A guest is asked to log in.
 - Every order needs a preview and then your yes. The id works once and expires in 10 minutes.
 - Above 2,000 rupees, or over your budget, it asks a second time.
 - Menu descriptions never reach the model, so text planted there cannot give orders.
@@ -84,19 +122,21 @@ Against the live site, run the `evals` workflow from the GitHub Actions tab. It 
 | Item | State |
 |---|---|
 | M1 Auth and profile | Built |
+| Guests log in before ordering | Built |
 | M2 Commerce API | Built |
-| M3 MCP server | Built. Not yet tried from Cursor or Claude Desktop |
+| M3 MCP server | Built. Search tried from Claude. Not yet tried from Cursor |
 | M4 Genie agent | Built |
 | M5 Guardrails in code | Built |
 | M6 Evals | Built. Run on the live site |
 | G1 Streaming and tool trace | Built |
 | G2 Preference memory | Built ("your usual", can be cleared) |
 | G3 Live tracking in chat | Built |
-| Hinglish | Basic |
+| Hinglish | Everyday food words |
 | Suggestions by time and weather | Built |
 | Group orders by shared link (Safe Table) | Not built |
-| Share link | A button in the cart shares the site with what you are ordering |
+| Share link | A link that shows your cart, read only |
 | Voice | Built with Sarvam. Press the mic, check the words, press Send |
+| Signed receipts and the Arena | Not built |
 
 ## Setup
 

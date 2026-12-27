@@ -73,7 +73,7 @@ export function Cart({ g }: { g: Genie }) {
           </p>
         </div>
       )}
-      <Share dishes={c.lines.map((l) => `${l.quantity} × ${l.name}`)} place={c.restaurant?.name} total={c.total} />
+      <Share lines={c.lines} place={c.restaurant?.name} total={c.total} />
     </aside>
   )
 }

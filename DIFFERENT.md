@@ -19,7 +19,9 @@
 | Evals | A model scores a model | Code looks in the database. The first run is published too |
 | Order simulator | A background loop | Worked out from the clock, so it survives serverless sleep |
 
-## 3. The X factor: the Safe Table
+## 3. The X factor: the Safe Table (planned, not built)
+
+> The Safe Table, signed receipts and the Arena are the plan for after this round. Only the matching function and its tests exist. What is live today is described in the [README](README.md).
 
 ![Safe Table](docs/diagrams/full-project/08-safe-table.jpg)
 

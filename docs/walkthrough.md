@@ -1,5 +1,7 @@
 # Walkthrough practice
 
+> Questions about the Safe Table are about `core/match.ts` only. The group screens are not built.
+
 20 minutes, half the score. Say these in your own words. The answers marked "fill in" need the real build, so do not prepare them from imagination.
 
 ## The three questions they told us

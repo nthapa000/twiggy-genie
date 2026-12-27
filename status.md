@@ -6,7 +6,7 @@ Updated with every pull request. The task details are in `PLAN.md`, the reasons 
 
 | | |
 |---|---|
-| Gate | G1 to G3 and the evals merged and live. G4 is next |
+| Gate | G1 to G3, evals, voice, Hinglish and time and weather ideas are merged and live. Safe Table, receipts and the Arena are not built |
 | Live site | https://genie.nishantthapa.dev |
 | Proven | One `/mcp` route works with old and new clients, and the full stack builds (`docs/research/proof.md`) |
 | Dataset | Read and explained in `docs/research/dataset.md` |
@@ -19,11 +19,11 @@ Updated with every pull request. The task details are in `PLAN.md`, the reasons 
 - [x] Vercel import, Neon database connected
 - [x] Model key in Vercel
 - [x] Yes to run the evals on the live site with real models
-- [ ] Domain (PLAN.md section 4)
+- [x] Domain: genie.nishantthapa.dev
 
 ## Tasks
 
-| Gate | Tasks | State |
+| Gate | G1 to G3, evals, voice, Hinglish and time and weather ideas are merged and live. Safe Table, receipts and the Arena are not built |
 |---|---|---|
 | G0 Setup | S-01, D-01 | Done |
 | | S-02 | Shell done. Waits for the Vercel import |
