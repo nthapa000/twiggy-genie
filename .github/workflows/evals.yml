@@ -5,7 +5,7 @@ on:
     inputs:
       base:
         description: The live link to test
-        default: https://twiggy-genie-taupe-psi.vercel.app
+        default: https://genie.nishantthapa.dev
 permissions:
   contents: read
 jobs:

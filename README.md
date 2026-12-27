@@ -2,8 +2,8 @@
 
 Order food by chatting, on the web or from any AI assistant over MCP. Code, not the model, checks every order against your diet, allergies and budget. India AI Open, Round 2, AI Engineer, Build level.
 
-- **Live:** https://twiggy-genie-taupe-psi.vercel.app
-- **MCP server:** `https://twiggy-genie-taupe-psi.vercel.app/mcp` (Streamable HTTP, bearer token)
+- **Live:** https://genie.nishantthapa.dev
+- **MCP server:** `https://genie.nishantthapa.dev/mcp` (Streamable HTTP, bearer token)
 - **More:** [PLAN.md](PLAN.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [DIFFERENT.md](DIFFERENT.md)
 
 ![The order screen, design drawing](docs/design/genie-laptop.png)
@@ -20,7 +20,7 @@ Order food by chatting, on the web or from any AI assistant over MCP. Code, not 
 ### Test token
 
 ```bash
-curl -X POST https://twiggy-genie-taupe-psi.vercel.app/api/eval/token \
+curl -X POST https://genie.nishantthapa.dev/api/eval/token \
   -H 'content-type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```

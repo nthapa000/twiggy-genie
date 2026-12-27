@@ -7,7 +7,7 @@ Updated with every pull request. The task details are in `PLAN.md`, the reasons 
 | | |
 |---|---|
 | Gate | G1 to G3 and the evals merged and live. G4 is next |
-| Live site | https://twiggy-genie-taupe-psi.vercel.app |
+| Live site | https://genie.nishantthapa.dev |
 | Proven | One `/mcp` route works with old and new clients, and the full stack builds (`docs/research/proof.md`) |
 | Dataset | Read and explained in `docs/research/dataset.md` |
 

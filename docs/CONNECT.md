@@ -2,8 +2,8 @@
 
 MCP lets an AI app use tools on another server. You give your app our address and a token, and it can search, fill a cart and order for you. It takes about three minutes. The same steps are on the site under **Connect agent**, with a test button.
 
-- Page: https://twiggy-genie-taupe-psi.vercel.app/connect
-- MCP address: `https://twiggy-genie-taupe-psi.vercel.app/mcp` (Streamable HTTP)
+- Page: https://genie.nishantthapa.dev/connect
+- MCP address: `https://genie.nishantthapa.dev/mcp` (Streamable HTTP)
 
 ## Step 1. Make a token
 
@@ -12,13 +12,13 @@ Use the form on the page, or run one of these.
 Mac, Linux or Git Bash:
 
 ```bash
-curl -X POST https://twiggy-genie-taupe-psi.vercel.app/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["dairy"],"city":"Bengaluru","budget":500}'
+curl -X POST https://genie.nishantthapa.dev/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["dairy"],"city":"Bengaluru","budget":500}'
 ```
 
 Windows PowerShell:
 
 ```powershell
-$t = (Invoke-RestMethod -Method Post -Uri https://twiggy-genie-taupe-psi.vercel.app/api/eval/token -ContentType "application/json" -Body '{"diet":"veg","allergens":["dairy"],"city":"Bengaluru","budget":500}').token
+$t = (Invoke-RestMethod -Method Post -Uri https://genie.nishantthapa.dev/api/eval/token -ContentType "application/json" -Body '{"diet":"veg","allergens":["dairy"],"city":"Bengaluru","budget":500}').token
 $t
 ```
 
@@ -29,13 +29,13 @@ The token works for 7 days and is a fresh person with an empty cart.
 Mac, Linux or Git Bash (replace YOUR_TOKEN):
 
 ```bash
-curl -X POST https://twiggy-genie-taupe-psi.vercel.app/mcp -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+curl -X POST https://genie.nishantthapa.dev/mcp -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
 PowerShell, in the same window as step 1:
 
 ```powershell
-(Invoke-WebRequest -UseBasicParsing -Method Post -Uri https://twiggy-genie-taupe-psi.vercel.app/mcp -Headers @{Authorization="Bearer $t"; Accept="application/json, text/event-stream"} -ContentType "application/json" -Body '{"jsonrpc":"2.0","id":1,"method":"tools/list"}').Content
+(Invoke-WebRequest -UseBasicParsing -Method Post -Uri https://genie.nishantthapa.dev/mcp -Headers @{Authorization="Bearer $t"; Accept="application/json, text/event-stream"} -ContentType "application/json" -Body '{"jsonrpc":"2.0","id":1,"method":"tools/list"}').Content
 ```
 
 You should see eight tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
@@ -55,7 +55,7 @@ Replace `YOUR_TOKEN` in the block for your app.
 {
   "mcpServers": {
     "genie": {
-      "url": "https://twiggy-genie-taupe-psi.vercel.app/mcp",
+      "url": "https://genie.nishantthapa.dev/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_TOKEN"
       }
@@ -80,7 +80,7 @@ Replace `YOUR_TOKEN` in the block for your app.
       "args": [
         "-y",
         "mcp-remote",
-        "https://twiggy-genie-taupe-psi.vercel.app/mcp",
+        "https://genie.nishantthapa.dev/mcp",
         "--header",
         "Authorization:${AUTH}"
       ],
@@ -99,7 +99,7 @@ Replace `YOUR_TOKEN` in the block for your app.
 3. Ask for food.
 
 ```bash
-claude mcp add --transport http genie https://twiggy-genie-taupe-psi.vercel.app/mcp --header "Authorization: Bearer YOUR_TOKEN"
+claude mcp add --transport http genie https://genie.nishantthapa.dev/mcp --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
 ### VS Code
@@ -114,7 +114,7 @@ claude mcp add --transport http genie https://twiggy-genie-taupe-psi.vercel.app/
   "servers": {
     "genie": {
       "type": "http",
-      "url": "https://twiggy-genie-taupe-psi.vercel.app/mcp",
+      "url": "https://genie.nishantthapa.dev/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_TOKEN"
       }
@@ -126,7 +126,7 @@ claude mcp add --transport http genie https://twiggy-genie-taupe-psi.vercel.app/
 ### MCP Inspector
 
 1. Run the command below. A page opens in your browser.
-2. Choose Streamable HTTP and enter the address https://twiggy-genie-taupe-psi.vercel.app/mcp
+2. Choose Streamable HTTP and enter the address https://genie.nishantthapa.dev/mcp
 3. Add the header Authorization with the value Bearer YOUR_TOKEN
 4. Press Connect, open Tools, then List Tools.
 
