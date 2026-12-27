@@ -109,3 +109,10 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - The navigation says "Connect agent" and has more room. The page lists the steps and things to say.
 - The same guide is in docs/CONNECT.md.
+
+## 27 December 2026: the green mark and meat allergies
+
+- A veg Medu Vada asked for a second yes because no restaurant lists "chicken".
+- A cart of only veg dishes now counts meat as checked. Other unlisted allergens still ask twice.
+- Every dish was drawn with a green mark, chicken too. Dishes, cart and order card now show veg, egg or meat.
+- The connect guide says why `/mcp` refuses a browser.

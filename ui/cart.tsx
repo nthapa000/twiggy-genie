@@ -1,6 +1,6 @@
 'use client'
 import { rupees } from './api'
-import { Mark } from './mark'
+import { Food } from './mark'
 import type { Genie } from './use-genie'
 
 export function Cart({ g }: { g: Genie }) {
@@ -16,7 +16,7 @@ export function Cart({ g }: { g: Genie }) {
         {c.lines.map((l) => (
           <li key={l.dish_id} className="py-3">
             <p className="flex items-center gap-2 font-semibold">
-              <Mark /> <span className="flex-1">{l.name}</span> <span>{rupees(l.line_total)}</span>
+              <Food type={l.type} /> <span className="flex-1">{l.name}</span> <span>{rupees(l.line_total)}</span>
             </p>
             {l.problem && (
               <p role="alert" className="mt-1 text-sm font-semibold">

@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, isNull } from 'drizzle-orm'
 import { TTL_MIN, print } from '@/core/confirm'
 import { unsure } from '@/core/guard'
+import { checks } from '@/core/checks'
 import { askAgain } from '@/core/money'
 import type { Ask } from '@/core/money'
 import { canCancel, minutesLeft, stageAt, timeline } from '@/core/stage'
@@ -19,6 +20,13 @@ const WHY: Record<Ask, string> = {
 const say = (r: Ask[]) => r.map((x) => WHY[x]).join(' and ')
 
 // every rule once more, on fresh data from the database
+// what nobody can check for the dishes in this cart
+const blind = (f: Full) =>
+  unsure(
+    f.rules,
+    f.rows.map((r) => r.dish),
+  )
+
 async function sure(db: Db, u: User, f: Full) {
   if (!f.place || f.rows.length === 0) throw new Oops('CART_EMPTY', 'The cart is empty.', 'Add a dish first.')
   if (!f.place.open)
@@ -58,20 +66,13 @@ async function ask(tx: Db, u: User, f: Full, step: number, now: Date) {
 export async function preview(db: Db, u: User, now = new Date()) {
   const f = await db.transaction(async (tx) => full(tx, u, await lock(tx, u)))
   await sure(db, u, f)
-  const why = askAgain(sum(f), u.budget, unsure(f.rules))
+  const why = askAgain(sum(f), u.budget, blind(f))
   const c = await ask(db, u, f, 1, now)
   return {
     ...c,
     ...present(u, f),
     deliver_to: u.line.endsWith(u.city) ? u.line : `${u.line}, ${u.city}`,
-    checks: [
-      f.rules.diet === 'nonveg' ? 'No diet limit on this order' : `Every dish is ${f.rules.diet}`,
-      ...f.rules.avoid.map((a) =>
-        unsure(f.rules).includes(a)
-          ? `Restaurants do not list ${a}, so it is not checked`
-          : `No ${a.replace('_', ' ')} listed`,
-      ),
-    ],
+    checks: checks(f.rules, blind(f)),
     second_yes_needed: why.length > 0,
     message: `Total ${sum(f)} rupees, about ${etaOf(u, f)} minutes.`,
     next: `Show this to the person and wait for a clear yes. Then call place_order with this confirmation_id.${why.length ? ` They must say yes twice, because ${say(why)}.` : ''}`,
@@ -142,7 +143,7 @@ export async function place(db: Db, caller: User, id: string, now = new Date()):
       )
     // a refusal here rolls everything back
     const p = await sure(tx, u, f)
-    const why = askAgain(c.total, u.budget, unsure(f.rules))
+    const why = askAgain(c.total, u.budget, blind(f))
     if (why.length > 0 && c.step === 1) {
       const two = await ask(tx, u, f, 2, now)
       return {

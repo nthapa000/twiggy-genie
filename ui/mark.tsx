@@ -15,3 +15,28 @@ export function Mark({ s = 'ok', big = false }: { s?: State; big?: boolean }) {
     </span>
   )
 }
+
+const FOOD = {
+  veg: { word: 'Vegetarian', ring: 'border-leaf', dot: 'rounded-full bg-leaf' },
+  egg: { word: 'Contains egg', ring: 'border-yolk', dot: 'rounded-full bg-yolk' },
+  nonveg: {
+    word: 'Non-vegetarian',
+    ring: 'border-chilli',
+    dot: 'bg-chilli [clip-path:polygon(50%_0,100%_100%,0_100%)]',
+  },
+}
+
+// what a dish is made of. Meat is a triangle too, so colour is not the only sign
+export function Food({ type }: { type: keyof typeof FOOD }) {
+  const f = FOOD[type]
+  return (
+    <span
+      role="img"
+      aria-label={f.word}
+      title={f.word}
+      className={`inline-grid size-[18px] shrink-0 place-items-center rounded-[3px] border-2 bg-white ${f.ring}`}
+    >
+      <i className={`size-1/2 ${f.dot}`} />
+    </span>
+  )
+}
