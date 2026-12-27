@@ -30,7 +30,7 @@ export function loadMenus(): Menu[] {
     const row: Dish = {
       id: d.id,
       placeId: d.restaurant_id,
-      name: d.name,
+      name: clean(d.name).text || `Dish ${d.id}`,
       veg: d.veg_type,
       jain: d.jain_friendly,
       spice: d.spice_level,
