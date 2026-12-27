@@ -1,5 +1,17 @@
 import { sql } from 'drizzle-orm'
-import { boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
 import type { Diet, Dish } from '@/core/types'
 
 const at = (n: string) => timestamp(n, { withTimezone: true })
@@ -24,7 +36,9 @@ export const users = pgTable('users', {
 // only the hash is kept, so a leaked table opens nothing
 export const tokens = pgTable('tokens', {
   hash: text('hash').primaryKey(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
   kind: text('kind').$type<'web' | 'mcp'>().notNull(),
   expiresAt: at('expires_at').notNull(),
 })
@@ -48,7 +62,9 @@ export const dishes = pgTable(
   'dishes',
   {
     id: text('id').primaryKey(),
-    placeId: text('restaurant_id').notNull().references(() => restaurants.id),
+    placeId: text('restaurant_id')
+      .notNull()
+      .references(() => restaurants.id),
     name: text('name').notNull(),
     veg: text('veg_type').$type<Dish['veg']>().notNull(),
     jain: boolean('jain_friendly').notNull(),
@@ -66,20 +82,30 @@ export const carts = pgTable(
   'carts',
   {
     id: text('id').primaryKey(),
-    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
     placeId: text('restaurant_id').references(() => restaurants.id),
     state: text('state').$type<'open' | 'ordered'>().notNull().default('open'),
     diet: text('diet').$type<Diet>(),
     avoid: text('avoid').array().notNull().default([]),
   },
-  (t) => [uniqueIndex('one_open_cart').on(t.userId).where(sql`${t.state} = 'open'`)],
+  (t) => [
+    uniqueIndex('one_open_cart')
+      .on(t.userId)
+      .where(sql`${t.state} = 'open'`),
+  ],
 )
 
 export const cartItems = pgTable(
   'cart_items',
   {
-    cartId: text('cart_id').notNull().references(() => carts.id, { onDelete: 'cascade' }),
-    dishId: text('dish_id').notNull().references(() => dishes.id),
+    cartId: text('cart_id')
+      .notNull()
+      .references(() => carts.id, { onDelete: 'cascade' }),
+    dishId: text('dish_id')
+      .notNull()
+      .references(() => dishes.id),
     // whose plate. Empty means the account's owner
     guestId: text('guest_id').notNull().default(''),
     qty: integer('qty').notNull(),
@@ -90,8 +116,12 @@ export const cartItems = pgTable(
 // one row per preview. used_at makes it single use
 export const confirmations = pgTable('confirmations', {
   id: text('id').primaryKey(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  cartId: text('cart_id').notNull().references(() => carts.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  cartId: text('cart_id')
+    .notNull()
+    .references(() => carts.id, { onDelete: 'cascade' }),
   print: text('fingerprint').notNull(),
   total: integer('total').notNull(),
   step: integer('step').notNull(),
@@ -105,10 +135,17 @@ export const orders = pgTable(
   'orders',
   {
     id: text('id').primaryKey(),
-    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-    placeId: text('restaurant_id').notNull().references(() => restaurants.id),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    placeId: text('restaurant_id')
+      .notNull()
+      .references(() => restaurants.id),
     // unique, so one id can never make two orders
-    confirmationId: text('confirmation_id').notNull().unique().references(() => confirmations.id),
+    confirmationId: text('confirmation_id')
+      .notNull()
+      .unique()
+      .references(() => confirmations.id),
     total: integer('total').notNull(),
     etaMin: integer('eta_min').notNull(),
     address: jsonb('address').$type<Address>().notNull(),
@@ -122,7 +159,9 @@ export const orders = pgTable(
 export const orderItems = pgTable(
   'order_items',
   {
-    orderId: text('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
+    orderId: text('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
     dishId: text('dish_id').notNull(),
     guestId: text('guest_id').notNull().default(''),
     name: text('name').notNull(),

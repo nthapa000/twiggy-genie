@@ -15,10 +15,16 @@ const fresh = (t: PgTable) =>
 // puts the dataset in the database. Safe to run again and again
 export async function fill(db: Db) {
   const menus = loadMenus()
-  await db.insert(restaurants).values(menus.map((m) => m.place)).onConflictDoUpdate({ target: restaurants.id, set: fresh(restaurants) })
+  await db
+    .insert(restaurants)
+    .values(menus.map((m) => m.place))
+    .onConflictDoUpdate({ target: restaurants.id, set: fresh(restaurants) })
   const all = menus.flatMap((m) => m.dishes)
   for (let i = 0; i < all.length; i += 500) {
-    await db.insert(dishes).values(all.slice(i, i + 500)).onConflictDoUpdate({ target: dishes.id, set: fresh(dishes) })
+    await db
+      .insert(dishes)
+      .values(all.slice(i, i + 500))
+      .onConflictDoUpdate({ target: dishes.id, set: fresh(dishes) })
   }
   return { places: menus.length, dishes: all.length }
 }
