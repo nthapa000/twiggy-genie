@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CartView, Event } from '@/genie/events'
 import { call } from './api'
+import { join } from './join'
 
 export type Turn = { id: number; you: string; events: Event[] }
 const EMPTY: CartView = { restaurant: null, lines: [], total: 0, eta_min: 0 }
@@ -51,7 +52,7 @@ export function useGenie() {
       setError('')
       const id = ++next.current
       setTurns((t) => [...t, { id, you, events: [] }])
-      const add = (e: Event) => setTurns((t) => t.map((x) => (x.id === id ? { ...x, events: [...x.events, e] } : x)))
+      const add = (e: Event) => setTurns((t) => t.map((x) => (x.id === id ? { ...x, events: join(x.events, e) } : x)))
       try {
         const res = await fetch(path, {
           method: 'POST',
