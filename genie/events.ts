@@ -26,6 +26,8 @@ export type Event =
       second: boolean
     }
   | { type: 'ask'; question: string; options: string[] }
+  // what answering cost, for the evals
+  | { type: 'done'; model: string; tokIn: number; tokOut: number; tools: number }
   // the dish is from another kitchen, so the cart must be emptied first
   | { type: 'swap'; dish_id: string; text: string }
   | { type: 'order'; order_id: string; status: string; total: number; eta_min: number; restaurant: string }

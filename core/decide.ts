@@ -14,7 +14,7 @@ const USUAL = /\b(usual|same as (?:last time|before)|hamesha wala)\b/i
 const ORDER = /\b(where|track|status|cancel|cart|kahan)\b/i
 // words that show hunger but name no food
 const VAGUE = new Set(
-  'surprise hungry starving bhookh bhukh lagi something anything hmm whatever feed eat want decide choose lets let'.split(
+  'surprise hungry starving bhook bhookh bhukh lagi something anything hmm whatever feed eat want decide choose lets let'.split(
     ' ',
   ),
 )

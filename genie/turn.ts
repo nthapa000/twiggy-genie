@@ -79,6 +79,8 @@ export async function turn(t: Turn) {
       say(s, 'Closed that card. Nothing was ordered, and earlier orders are unchanged.')
     } else spent = await answer(s, t.models)
     await save(s)
+    const cost = spent ?? { model: 'none', tokIn: 0, tokOut: 0 }
+    t.emit({ type: 'done', ...cost, tools: s.tools })
     // oldest first, so the reply sorts after the message
     if (!t.press)
       await t.db.insert(messages).values([

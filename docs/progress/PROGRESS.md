@@ -48,3 +48,12 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - Driven in Chrome at 1280 and 360 px from first search to a placed order. The first pictures showed the phone cart bar covering the yes button, which was then fixed.
 - Not yet tried: a real model, the live site, voice.
+
+## 27 December 2026: evals and README
+
+| Step | What was built |
+|---|---|
+| E-01 to E-03 | Eval runner with 50 cases, an MCP rules attack check, a GitHub Actions button, and the README |
+
+- With no model: 46 of 50 on the first run, 49 of 50 after two fixes. No unsafe dish or order in either.
+- Not yet run: the same cases with real models on the live site.

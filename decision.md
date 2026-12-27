@@ -164,3 +164,9 @@ Prompts are copied as written.
 - **Weighed:** Vercel's default in the US, or Singapore beside the database.
 - **Picked:** Singapore, set in `vercel.json`.
 - **Why:** every tool call reads the database a few times. From the US each read crossed the world, and one reply took 19 seconds.
+
+### How the evals judge
+
+- **Weighed:** have a model grade the replies, or check the orders and cards with code.
+- **Picked:** code. The runner answers as a person would: picks the first dish, says yes to the card.
+- **Why:** it costs nothing extra, gives the same verdict every time, and cannot be talked round.

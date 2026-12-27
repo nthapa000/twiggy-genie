@@ -19,6 +19,7 @@
     "e2e": "playwright test",
     "seed": "node --import tsx db/seed.ts",
     "evals": "node --import tsx evals/run.ts",
+    "evals:rules": "node --import tsx evals/rules.ts",
     "check": "pnpm types && pnpm lint && pnpm test && pnpm build"
   },
   "dependencies": {
