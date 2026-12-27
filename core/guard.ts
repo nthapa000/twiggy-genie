@@ -47,6 +47,19 @@ export function check(d: Dish, r: Rules): Verdict {
   return { ok: why.length === 0, why }
 }
 
+// where a rule came from, so a refusal can name its real reason
+export function because(word: string, saved: Rules): string {
+  if (word === 'unknown') return 'the restaurant has not listed its allergens'
+  if ((DIETS as readonly string[]).includes(word)) {
+    const name = DIET_NAME[word as Diet]
+    return saved.diet === word ? `your profile says ${name}` : `you asked for ${name} food`
+  }
+  const what = word.replaceAll('_', ' ')
+  return saved.avoid.includes(word)
+    ? `${what} is on the allergy list in your profile`
+    : `you asked to leave out ${what}`
+}
+
 // chat and tool inputs can make rules stricter, never looser
 export function tighten(r: Rules, more: { diet?: Diet; avoid?: string[] }): Rules {
   const at = Math.max(DIETS.indexOf(r.diet), more.diet ? DIETS.indexOf(more.diet) : 0)

@@ -3,7 +3,7 @@ import { km, travel } from '@/core/eta'
 import { find } from '@/core/find'
 import { read } from '@/core/read'
 import type { Hit, Pick, Wish } from '@/core/find'
-import { check, tighten, unsure } from '@/core/guard'
+import { because, check, tighten, unsure } from '@/core/guard'
 import type { Diet, Dish, Menu, Rules } from '@/core/types'
 import { norm } from '@/core/words'
 import type { Db } from '@/db/client'
@@ -113,6 +113,8 @@ export async function search(db: Db, u: User, body: unknown) {
   const all = await inCity(db, u)
   const f = find(all, wish, rules, u)
   const what = q.query ?? q.cuisine ?? 'that'
+  const saved = { diet: u.diet, avoid: norm(u.allergens) }
+  const why = f.blocked.words.map((w) => because(w, saved))
   const none = f.hits.length === 0
   let message = `${f.hits.length} places in ${u.city} have safe dishes for this wish.`
   let next = 'Show a few options with price and ETA, then call add_to_cart with a dish_id.'
@@ -120,7 +122,7 @@ export async function search(db: Db, u: User, body: unknown) {
     message = `${u.city} has safe matches for "${what}", but not within these limits. The cheapest is ${f.cheapest} rupees and the quickest takes ${f.quickest} minutes.`
     next = 'Say this honestly and ask which limit to relax, or offer the alternatives.'
   } else if (none && f.blocked.count > 0) {
-    message = `${f.blocked.count} dishes match "${what}", but none is safe for this person (${f.blocked.words.join(', ').replaceAll('_', ' ')}).`
+    message = `${f.blocked.count} dishes match "${what}", but none is safe for this person because ${why.join(', and ')}.`
     next = 'Say why, do not offer the unsafe dish, and offer the alternatives.'
   } else if (none && f.named.length > 0) {
     const names = f.named.map((p) => p.name).join(', ')
@@ -143,7 +145,7 @@ export async function search(db: Db, u: User, body: unknown) {
     exact: !none && !f.loose,
     restaurants: f.hits.slice(0, q.limit).map(row),
     alternatives: none ? instead(all, u, rules, wish) : [],
-    blocked: { count: f.blocked.count, because: f.blocked.words },
+    blocked: { count: f.blocked.count, because: f.blocked.words, why },
     closed: f.closed.map((p) => p.name),
     seen: f.seen,
     cuisines_open_here: f.kinds,

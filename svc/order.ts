@@ -3,7 +3,7 @@ import { TTL_MIN, print } from '@/core/confirm'
 import { unsure } from '@/core/guard'
 import { askAgain } from '@/core/money'
 import type { Ask } from '@/core/money'
-import { canCancel, stageAt, timeline } from '@/core/stage'
+import { canCancel, minutesLeft, stageAt, timeline } from '@/core/stage'
 import type { Db } from '@/db/client'
 import { carts, confirmations, orderItems, orders, restaurants, users } from '@/db/schema'
 import type { User } from './auth'
@@ -225,6 +225,7 @@ export async function track(db: Db, u: User, id?: string, now = new Date()) {
     restaurant: name,
     total: o.total,
     eta_min: o.etaMin,
+    left_min: o.cancelledAt ? 0 : minutesLeft(o.placedAt, now, o.etaMin),
     can_cancel: canCancel(status),
     items: items.map((i) => ({ name: i.name, quantity: i.qty, price: i.price })),
     timeline: timeline(o.placedAt).map((s) => ({
