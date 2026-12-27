@@ -158,3 +158,9 @@ Prompts are copied as written.
 - **Weighed:** a landing page with a button, or the order box itself.
 - **Picked:** the order box. `/genie` sends you to it.
 - **Why:** a visitor can order with no account and no tour.
+
+### Where the server runs
+
+- **Weighed:** Vercel's default in the US, or Singapore beside the database.
+- **Picked:** Singapore, set in `vercel.json`.
+- **Why:** every tool call reads the database a few times. From the US each read crossed the world, and one reply took 19 seconds.
