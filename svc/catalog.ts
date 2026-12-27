@@ -85,8 +85,8 @@ export function instead(all: Menu[], u: User, rules: Rules, wish: Wish, n = 3) {
   const list: Pick[] = [
     ...near(wish),
     ...(word ? near({ ...wish, query: word }) : []),
+    // anything else, but never past a limit the person set
     ...near({ maxPrice: wish.maxPrice, maxEta: wish.maxEta }),
-    ...near({}),
   ]
   return [...new Map(list.map((p) => [p.dish.id, p])).values()].slice(0, n).map((p) => show(p.dish, p.eta))
 }
@@ -99,9 +99,10 @@ export async function search(db: Db, u: User, body: unknown) {
   const wish: Wish = {
     query: q.query,
     cuisine: q.cuisine,
-    maxPrice: q.max_price,
+    // limits written in the sentence count too, so the alternatives keep to them
+    maxPrice: q.max_price ?? said.maxPrice,
     minRating: q.min_rating,
-    maxEta: q.max_eta_min,
+    maxEta: q.max_eta_min ?? said.maxEta,
     minSpice: q.min_spice,
     maxSpice: q.max_spice,
   }
@@ -113,15 +114,15 @@ export async function search(db: Db, u: User, body: unknown) {
   const none = f.hits.length === 0
   let message = `${f.hits.length} places in ${u.city} have safe dishes for this wish.`
   let next = 'Show a few options with price and ETA, then call add_to_cart with a dish_id.'
-  if (none && f.blocked.count > 0) {
+  if (none && f.cheapest !== null) {
+    message = `${u.city} has safe matches for "${what}", but not within these limits. The cheapest is ${f.cheapest} rupees and the quickest takes ${f.quickest} minutes.`
+    next = 'Say this honestly and ask which limit to relax, or offer the alternatives.'
+  } else if (none && f.blocked.count > 0) {
     message = `${f.blocked.count} dishes match "${what}", but none is safe for this person (${f.blocked.words.join(', ').replaceAll('_', ' ')}).`
     next = 'Say why, do not offer the unsafe dish, and offer the alternatives.'
   } else if (none && f.closed.length > 0) {
     message = `${f.closed.map((p) => p.name).join(', ')} is closed now.`
     next = 'Say it is closed and offer the alternatives.'
-  } else if (none && f.cheapest !== null) {
-    message = `${u.city} has safe matches for "${what}", but not within these limits. The cheapest is ${f.cheapest} rupees and the quickest takes ${f.quickest} minutes.`
-    next = 'Say this honestly and ask which limit to relax, or offer the alternatives.'
   } else if (none) {
     message = `No open kitchen in ${u.city} has ${what}.`
     next = `Say so honestly. Open here: ${f.kinds.join(', ')}. Offer the alternatives.`
@@ -151,6 +152,8 @@ export const menuIn = z.object({
   max_price: z.coerce.number().positive().optional(),
   max_spice: spice,
   include_blocked: z.boolean().optional(),
+  diet: DIET.describe('only if stricter than the saved profile'),
+  avoid_allergens: z.array(z.string()).max(20).optional().describe('extra allergens to hide'),
 })
 
 export async function menuOf(db: Db, u: User, body: unknown) {
@@ -164,7 +167,7 @@ export async function menuOf(db: Db, u: User, body: unknown) {
       {},
       404,
     )
-  const rules = rulesOf(u)
+  const rules = tighten(rulesOf(u, { diet: q.diet, avoid: norm(q.avoid_allergens ?? []) }), read(q.query))
   const go = travel(km(u, m.place))
   const near = m.place.city === u.city
   const want = q.query
