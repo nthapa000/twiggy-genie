@@ -104,3 +104,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 ## 27 December 2026: long dashes in replies
 
 - The model joined sentences with a long dash. The reply is now cleaned in code, also when it arrives in pieces.
+
+## 27 December 2026: how to connect an agent
+
+- The navigation says "Connect agent" and has more room. The page lists the steps and things to say.
+- The same guide is in docs/CONNECT.md.
