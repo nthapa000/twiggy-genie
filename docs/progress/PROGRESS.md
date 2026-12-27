@@ -141,3 +141,5 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - Connect agent can move an existing token to another city, with no new setup in the app.
 - The guest note on You now links to log in, not only to sign up.
+- A new recording clears the old words from the box.
+- The cart has a Share the link button. It is a link, not a shared cart.
