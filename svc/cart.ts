@@ -65,6 +65,12 @@ export const etaOf = (u: User, f: Full) =>
 
 export function present(u: User, f: Full) {
   const t = sum(f)
+  const saved = { diet: u.diet, avoid: norm(u.allergens) }
+  // a rule can arrive after the dish did, so each line is checked again
+  const problem = (d: Dish) => {
+    const [w] = check(d, f.rules).why
+    return w ? { problem: `${w.text} ${capital(because(w.word, saved))}.` } : {}
+  }
   return {
     restaurant: f.place && f.rows.length ? { id: f.place.id, name: f.place.name } : null,
     lines: f.rows.map((r) => ({
@@ -74,6 +80,7 @@ export function present(u: User, f: Full) {
       quantity: r.qty,
       line_total: r.dish.price * r.qty,
       spice: r.dish.spice,
+      ...problem(r.dish),
     })),
     total: t,
     budget: u.budget,

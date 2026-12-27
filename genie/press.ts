@@ -15,6 +15,10 @@ export async function press(s: Session, p: Press) {
     replace_cart: p.replace ?? false,
   })
   if (r.code === 'OTHER_RESTAURANT') s.emit({ type: 'swap', dish_id: p.dish_id ?? '', text: r.message ?? '' })
-  else if (!r.ok) say(s, r.message ?? 'That did not work.')
+  else if (!r.ok) {
+    say(s, r.message ?? 'That did not work.')
+    // redraw the cart, so a dish that now breaks a rule is marked
+    await use(s, 'view_cart')
+  }
   return r
 }

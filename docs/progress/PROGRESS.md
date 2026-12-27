@@ -95,3 +95,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - Dishes from three kitchens were offered while a cart can take only one, so most taps were refused.
 - With a cart, only its kitchen is suggested. Without one, two places with a few dishes each.
 - A refused dish is now replaced from the same kitchen when it has something safe.
+
+## 27 December 2026: a rule said after the dish was added
+
+- Kadai Paneer was added, "jain" was said later, and only "make it 2" revealed that it no longer fitted.
+- The cart now marks such a dish with the reason as soon as the rule arrives. Ordering it was already refused.
