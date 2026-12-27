@@ -67,3 +67,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - With a real model, each piece of a reply showed on its own line. The pieces now join into one paragraph.
 - The owner found it on the live site. Our browser checks had run with no model, which sends whole sentences.
+
+## 27 December 2026: food only, and a smoother city list
+
+- Genie answered maths and code questions. It is now told to decline them in one line and ask about food.
+- The system city list is replaced by our own, with arrows, Enter, Escape and a press outside to close.

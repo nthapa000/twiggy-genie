@@ -182,3 +182,9 @@ Prompts are copied as written.
 - **Weighed:** hold the words on the server until the reply ends, or join them on the screen.
 - **Picked:** on the screen (`ui/join.ts`).
 - **Why:** the words still appear as they are written. **Cost:** other readers of `/api/genie` join them too, as the eval runner does.
+
+### Questions that are not about food
+
+- **Weighed:** answer them, block them with word lists, or tell the model to decline.
+- **Picked:** tell the model.
+- **Why:** word lists would block real orders. **Cost:** a model can still slip, and nothing unsafe depends on this rule.
