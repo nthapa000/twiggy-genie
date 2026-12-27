@@ -1,5 +1,6 @@
 'use client'
 import { rupees } from './api'
+import { Share } from './share'
 import { Food } from './mark'
 import type { Genie } from './use-genie'
 
@@ -65,6 +66,7 @@ export function Cart({ g }: { g: Genie }) {
           <p className="mt-2 text-sm text-mute">Nothing is ordered until you say yes on the next card.</p>
         </div>
       )}
+      <Share dishes={c.lines.map((l) => `${l.quantity} × ${l.name}`)} place={c.restaurant?.name} total={c.total} />
     </aside>
   )
 }

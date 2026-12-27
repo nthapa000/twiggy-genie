@@ -67,6 +67,8 @@ export function Mic({ heard, fail }: Props) {
       setState('idle')
     }
     rec.current = r
+    // a new recording replaces the old words, so clear them now
+    heard('')
     r.start()
     setLive(s)
     setState('on')

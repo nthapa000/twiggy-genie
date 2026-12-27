@@ -136,3 +136,10 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - The Speak button is now a mic icon. While recording, bars move with the voice and a timer counts to 30.
 - The cart now says up front that one order comes from one restaurant.
+
+## 27 December 2026: change a token's city, and find the log in
+
+- Connect agent can move an existing token to another city, with no new setup in the app.
+- The guest note on You now links to log in, not only to sign up.
+- A new recording clears the old words from the box.
+- The cart has a Share the link button. It is a link, not a shared cart.

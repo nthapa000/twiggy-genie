@@ -73,7 +73,11 @@ export function Profile() {
           <Link href="/signup" className="underline">
             Make an account
           </Link>{' '}
-          to keep this.
+          to keep this, or{' '}
+          <Link href="/login" className="underline">
+            log in
+          </Link>{' '}
+          if you have one.
         </p>
       )}
       <form onSubmit={save} key={`${me.city}${me.line}`} className="space-y-4">

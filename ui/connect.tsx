@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { call } from './api'
 import { apps, HELP } from './apps'
 import { Code } from './code'
+import { Retoken } from './retoken'
 import { Choose, DIETS, Field, Main } from './fields'
 import { useCities } from './use-cities'
 
@@ -57,6 +58,7 @@ export function Connect() {
         MCP lets an AI app use tools on another server. You give your app our address and a token, and it can search,
         fill a cart and order for you. It takes about three minutes.
       </p>
+      <Retoken />
       <h2 className="font-head text-2xl font-bold">Step 1. Make a token</h2>
       <form onSubmit={make} className="space-y-3">
         <Choose label="Diet" name="diet">
