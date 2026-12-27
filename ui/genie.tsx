@@ -7,6 +7,7 @@ import { Feed } from './feed'
 import { Header } from './shell'
 import { useCities } from './use-cities'
 import { useGenie } from './use-genie'
+import { Ideas } from './ideas'
 
 const TRY = ['Spicy paneer under 300', 'Dinner in 30 minutes', 'I am Jain, what can I eat?', 'Kuch teekha khilao']
 
@@ -54,6 +55,7 @@ export function Genie() {
                   </button>
                 ))}
               </div>
+              <Ideas city={g.city || cities[0] || ''} busy={g.busy} go={go} />
               {cities.length > 0 && !g.fixed && (
                 <City list={cities} value={g.city || cities[0] || ''} pick={g.setCity} />
               )}

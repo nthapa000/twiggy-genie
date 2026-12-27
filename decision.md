@@ -213,3 +213,9 @@ Prompts are copied as written.
 - Pick: green dot for veg, red triangle for meat, orange dot for egg.
 - Reason: the data already says which is which, and the screen showed chicken as veg.
 - Cost: one more colour. It appears only on food marks.
+
+### Weather for suggestions
+
+- **Weighed:** a paid weather service, Open-Meteo, or the hour alone.
+- **Picked:** Open-Meteo, asked by the server with a 1.5 second limit, kept 15 minutes per city.
+- **Why:** no key and no location from the person. **Cost:** weather is for the city, and nothing shows when the service is slow.

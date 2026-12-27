@@ -117,6 +117,11 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - Every dish was drawn with a green mark, chicken too. Dishes, cart and order card now show veg, egg or meat.
 - The connect guide says why `/mcp` refuses a browser.
 
+## 27 December 2026: suggestions by weather and time
+
+- The home screen now offers dishes for the hour in India, and puts spicy food first in rain and dessert first in heat.
+- With no weather it falls back to the hour alone.
+
 ## 27 December 2026: fuller connect steps
 
 - Connect agent is now four steps, with a button that tests the token, a copy button and steps for five apps.
