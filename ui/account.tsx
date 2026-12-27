@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { call } from './api'
 import { Choose, DIETS, Field, Main } from './fields'
+import { useGuest } from './signin'
 import { useCities } from './use-cities'
 
 // log in and sign up are the same form with more or fewer fields
@@ -11,6 +12,8 @@ export function Account({ join }: { join: boolean }) {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const cities = useCities()
+  // what a guest had set carries into the new account, and they can still change it
+  const { me } = useGuest()
 
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -40,18 +43,29 @@ export function Account({ join }: { join: boolean }) {
         autoComplete={join ? 'new-password' : 'current-password'}
       />
       {join && (
-        <>
-          <Choose label="Diet" name="diet">
+        <div className="space-y-4" key={`${me?.city}${cities.length}`}>
+          <Choose label="Diet" name="diet" value={me?.diet}>
             {DIETS}
           </Choose>
-          <Field label="Allergies, with commas" name="allergens" placeholder="peanut, dairy" />
-          <Choose label="City" name="city">
+          <Field
+            label="Allergies, with commas"
+            name="allergens"
+            placeholder="peanut, dairy"
+            defaultValue={me?.allergens.join(', ')}
+          />
+          <Choose label="City" name="city" value={me?.city}>
             {cities.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </Choose>
-          <Field label="Usual budget for one order, in rupees (optional)" name="budget" type="number" min={1} />
-        </>
+          <Field
+            label="Usual budget for one order, in rupees (optional)"
+            name="budget"
+            type="number"
+            min={1}
+            defaultValue={me?.budget ?? ''}
+          />
+        </div>
       )}
       {note && (
         <p role="alert" className="border-l-4 border-chilli pl-3">

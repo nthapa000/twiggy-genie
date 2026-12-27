@@ -17,6 +17,20 @@ type Me = {
 }
 type Usual = { dish_id: string; name: string; place: string; times: number }
 
+// the two ways in, as buttons that are easy to find
+function Doors() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Link href="/login" className="rounded-md bg-mango px-6 py-2.5 font-semibold">
+        Log in
+      </Link>
+      <Link href="/signup" className="rounded-md border border-ink px-6 py-2.5 font-semibold">
+        Make an account
+      </Link>
+    </div>
+  )
+}
+
 export function Profile() {
   const [me, setMe] = useState<Me | null>(null)
   const [usual, setUsual] = useState<Usual[]>([])
@@ -53,33 +67,21 @@ export function Profile() {
 
   if (out)
     return (
-      <p>
-        <Link href="/signup" className="underline">
-          Make an account
-        </Link>{' '}
-        or{' '}
-        <Link href="/login" className="underline">
-          log in
-        </Link>{' '}
-        to keep your food rules.
-      </p>
+      <>
+        <p className="mb-4">Log in to keep your food rules and orders.</p>
+        <Doors />
+      </>
     )
   if (!me || !cities.length) return <p className="text-soft">Loading…</p>
   return (
     <>
       {me.guest && (
-        <p className="mb-4">
-          You are a guest.{' '}
-          <Link href="/signup" className="underline">
-            Make an account
-          </Link>{' '}
-          to keep this, or{' '}
-          <Link href="/login" className="underline">
-            log in
-          </Link>{' '}
-          if you have one.
-        </p>
+        <div className="mb-8 border-b border-line pb-6">
+          <p className="mb-4">You are ordering as a guest. Log in to keep your food rules and orders.</p>
+          <Doors />
+        </div>
       )}
+      {me.guest && <h2 className="mb-4 font-head text-2xl font-bold">Food rules for this guest</h2>}
       <form onSubmit={save} key={`${me.city}${me.line}`} className="space-y-4">
         <Field label="Name" name="name" defaultValue={me.name} />
         <Choose label="Diet" name="diet" value={me.diet}>
@@ -125,9 +127,11 @@ export function Profile() {
           <p className="text-soft">A dish you order twice shows up here. Nothing else is remembered.</p>
         )}
       </section>
-      <button type="button" onClick={leave} className="mt-8 underline">
-        Log out
-      </button>
+      {!me.guest && (
+        <button type="button" onClick={leave} className="mt-8 underline">
+          Log out
+        </button>
+      )}
     </>
   )
 }

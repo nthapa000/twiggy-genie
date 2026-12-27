@@ -12,7 +12,7 @@ Order food by chatting, on the web or from any AI assistant over MCP. Code, not 
 
 | Who | How |
 |---|---|
-| Quick look | Open the live link and type what you want. No account needed |
+| Quick look | Open the live link and type what you want. Log in only to place the order |
 | Your own profile | Sign up on the site with any email and a password of 10 characters or more. No mail is sent |
 | A grader's script | Get a test token, below |
 | Cursor or Claude Desktop | Open the Connect page and copy the settings it shows |

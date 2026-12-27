@@ -1,6 +1,8 @@
 'use client'
+import Link from 'next/link'
 import type { Event, Plate } from '@/genie/events'
 import { rupees } from './api'
+import { useGuest } from './signin'
 import { Food, Mark } from './mark'
 import { Track } from './track'
 import type { Genie, Turn } from './use-genie'
@@ -38,6 +40,7 @@ function Plates({ list, g }: { list: Plate[]; g: Genie }) {
 
 // the only way to place from the screen. Every number on it came from the database
 function Card({ c, g, live }: { c: Of<'preview'>; g: Genie; live: boolean }) {
+  const { guest } = useGuest()
   return (
     <section aria-label="Order to confirm" className="rounded-lg border-2 border-ink bg-white p-4">
       <p className="font-head text-2xl font-bold">{c.second ? 'Please check once more' : `From ${c.restaurant}`}</p>
@@ -62,7 +65,11 @@ function Card({ c, g, live }: { c: Of<'preview'>; g: Genie; live: boolean }) {
       <p className="mt-3 text-sm text-soft">
         To {c.deliver_to}, about {c.eta_min} min
       </p>
-      {live ? (
+      {live && guest ? (
+        <Link href="/login" className="mt-3 block w-full rounded bg-mango py-3 text-center font-head text-xl font-bold">
+          Log in to place {rupees(c.total)}
+        </Link>
+      ) : live ? (
         <button
           type="button"
           disabled={g.busy}

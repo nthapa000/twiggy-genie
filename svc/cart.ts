@@ -42,6 +42,18 @@ export async function lock(tx: Db, u: User): Promise<Cart> {
   return c
 }
 
+// a guest who logs in keeps their cart. Every rule is checked again before an order
+export async function carry(db: Db, from: User, to: User) {
+  if (from.kind !== 'demo' || from.city !== to.city) return
+  await db.transaction(async (tx) => {
+    const old = await lock(tx, from)
+    const some = await tx.select().from(cartItems).where(eq(cartItems.cartId, old.id)).limit(1)
+    if (!some.length) return
+    await tx.delete(carts).where(and(eq(carts.userId, to.id), eq(carts.state, 'open')))
+    await tx.update(carts).set({ userId: to.id }).where(eq(carts.id, old.id))
+  })
+}
+
 // the cart as it is in the database right now, never from the menu copy
 export async function full(tx: Db, u: User, cart: Cart): Promise<Full> {
   const rows = await tx

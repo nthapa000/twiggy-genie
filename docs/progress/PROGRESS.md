@@ -149,3 +149,6 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - Voice stops by itself after a pause.
 - Hinglish reads meetha, sasta (up to 200 rupees), jaldi (30 minutes), shakahari and pyaaz.
 - More suggestions for each meal time, and a food joke on the home screen.
+- Log in is now a button in the header and on the You page.
+- A guest can browse and fill a cart, and see the price and time, but must log in to place. The cart is kept.
+- Profile moved to the right of the header.

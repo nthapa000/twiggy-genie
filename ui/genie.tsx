@@ -46,7 +46,8 @@ export function Genie() {
                 Order food by saying it. See proof that it is safe.
               </h1>
               <p className="mt-4 text-lg text-soft">
-                Say what you want, your price and your time. Say what you cannot eat. No account needed.
+                Say what you want, your price and your time. Say what you cannot eat. Log in when you are ready to
+                order.
               </p>
               <Joke />
               <div className="mt-6 flex flex-wrap gap-2">
