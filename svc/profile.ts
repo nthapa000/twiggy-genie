@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { Diet } from '@/core/types'
 import { norm } from '@/core/words'
 
-export const CITIES = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'] as const
+// other names people use. Which cities we serve comes from the data, not from here
 const CITY_NAMES: Record<string, string> = {
   bangalore: 'Bengaluru',
   blr: 'Bengaluru',
@@ -24,12 +24,12 @@ const DIET_NAMES: Record<string, Diet> = {
   nonvegetarian: 'nonveg',
 }
 
-const city = z.string().transform((s, ctx) => {
-  const w = s.trim().toLowerCase()
-  const c = CITIES.find((x) => x.toLowerCase() === w) ?? CITY_NAMES[w]
-  if (!c) ctx.addIssue(`we deliver in ${CITIES.join(', ')}`)
-  return c ?? ''
-})
+const city = z
+  .string()
+  .trim()
+  .min(1)
+  .max(40)
+  .transform((s) => CITY_NAMES[s.toLowerCase()] ?? s.replace(/\b\w/g, (c) => c.toUpperCase()))
 // a list, or one string with commas
 const words = z.union([z.array(z.string()), z.string().transform((s) => s.split(','))])
 

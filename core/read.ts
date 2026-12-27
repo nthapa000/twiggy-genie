@@ -25,6 +25,11 @@ const STOP = new Set(
   ),
 )
 const MORE = '(?:under|below|less than|within|max|maximum|upto|up to|budget)'
+// "cannot have", "doesn t eat" and friends. Apostrophes are already spaces here
+const NOT =
+  '(?:cannot|can not|can t|cant|must not|mustn t|should not|shouldn t|do not|does not|don t|dont|doesn t|doesnt)\\s+(?:ever\\s+)?(?:have|eat|take|add|want|include|put)(?!\\s+to\\b)'
+// where the list of things to leave out ends
+const END = '(?=[.,;]|\\b(?:for|with|that|which|please|but|i)\\b|$)'
 
 export function read(q = ''): Read {
   const out: Read = { words: [], avoid: [] }
@@ -52,7 +57,10 @@ export function read(q = ''): Read {
   )
   take(/\bhot (?=chocolate|coffee|milk)/g, () => undefined)
   take(
-    /\b(?:not|no|less|non|without|kam)\s+(?:too\s+)?(?:spicy|hot|spice|teekha|tikha)\b|\bmild\b/g,
+    new RegExp(
+      `\\b(?:not|no|less|non|without|kam|${NOT}(?:\\s+anything)?)\\s+(?:too\\s+)?(?:spicy|hot|spice|teekha|tikha)\\b|\\bmild\\b`,
+      'g',
+    ),
     () => (out.maxSpice = 2),
   )
   take(/\b(?:very|extra|super)\s+(?:spicy|hot)\b/g, () => (out.minSpice = 4))
@@ -60,10 +68,7 @@ export function read(q = ''): Read {
   take(/\b([a-z]+)\s+(?:ke bina|nahi|nahin|mat|se allergy)\b/g, avoid)
   take(/\bbina\s+([a-z]+)(?:\s+(?:ke|ka|ki|wala|wali))?\b/g, avoid)
   take(/\b((?:tree |shell |ground )?[a-z]+)[- ](?:free|allergy|allergies|intolerant|intolerance)\b/g, avoid)
-  take(
-    /\b(?:without|allergic to|allergy to|avoid|no)\s+([^.,;]+?)(?=[.,;]|\b(?:for|with|that|which|please|but|i)\b|$)/g,
-    avoid,
-  )
+  take(new RegExp(`\\b(?:without|allergic to|allergy to|avoid|no|${NOT})\\s+([^.,;]+?)${END}`, 'g'), avoid)
 
   // these say there is no diet limit, so they must not be read as "veg"
   take(/\bnon[- ]?veg(?:etarian)?\b/g, () => undefined)
