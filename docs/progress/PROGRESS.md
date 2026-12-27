@@ -121,3 +121,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - The home screen now offers dishes for the hour in India, and puts spicy food first in rain and dessert first in heat.
 - With no weather it falls back to the hour alone.
+
+## 27 December 2026: fuller connect steps
+
+- Connect agent is now four steps, with a button that tests the token, a copy button and steps for five apps.
+- The Claude Desktop block keeps the space out of the arguments, which Windows would split.

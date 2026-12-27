@@ -2,18 +2,15 @@
 import { useState, useSyncExternalStore } from 'react'
 import type { FormEvent } from 'react'
 import { call } from './api'
+import { apps, HELP } from './apps'
+import { Code } from './code'
 import { Choose, DIETS, Field, Main } from './fields'
 import { useCities } from './use-cities'
-
-const Code = ({ children }: { children: string }) => (
-  <pre tabIndex={0} className="mt-2 overflow-x-auto rounded bg-ink p-4 text-sm text-page">
-    {children}
-  </pre>
-)
 
 export function Connect() {
   const [token, setToken] = useState('')
   const [note, setNote] = useState('')
+  const [test, setTest] = useState('')
   // the server does not know its own address, the browser does
   const site = useSyncExternalStore(
     () => () => {},
@@ -28,36 +25,39 @@ export function Connect() {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     try {
       const body = { diet: f.diet, city: f.city, allergens: f.allergens, budget: Number(f.budget) || 500 }
+      setTest('')
       setToken((await call<{ token: string }>('/api/eval/token', 'POST', body)).token)
     } catch (x) {
       setNote((x as Error).message)
     }
   }
 
+  // one real call to /mcp, so a bad token shows here and not inside an app
+  async function check() {
+    setTest('Testing')
+    const r = await fetch('/mcp', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    }).catch(() => null)
+    const found = r?.ok ? ((await r.text()).match(/"inputSchema"/g)?.length ?? 0) : 0
+    setTest(found ? `Connected. The server offers ${found} tools.` : 'The test failed. Make a new token and try again.')
+  }
+
   const t = token || 'YOUR_TOKEN'
   const url = `${site}/mcp`
-  const cursor = JSON.stringify({ mcpServers: { genie: { url, headers: { Authorization: `Bearer ${t}` } } } }, null, 2)
-  const claude = JSON.stringify(
-    {
-      mcpServers: {
-        genie: { command: 'npx', args: ['-y', 'mcp-remote', url, '--header', `Authorization: Bearer ${t}`] },
-      },
-    },
-    null,
-    2,
-  )
   return (
     <div className="space-y-6">
       <p>Order food from your own AI app. It reaches the same kitchens and the same safety rules as this site.</p>
-      <section>
-        <h2 className="font-head text-2xl font-bold">How to use it</h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">
-          <li>Fill in the form below and press Make a token.</li>
-          <li>Copy the block for your app, further down. Your token is already in it.</li>
-          <li>Paste it in the file named above the block, save, and restart the app.</li>
-          <li>Check that eight tools appear, then ask for food.</li>
-        </ol>
-      </section>
+      <p>
+        MCP lets an AI app use tools on another server. You give your app our address and a token, and it can search,
+        fill a cart and order for you. It takes about three minutes.
+      </p>
+      <h2 className="font-head text-2xl font-bold">Step 1. Make a token</h2>
       <form onSubmit={make} className="space-y-3">
         <Choose label="Diet" name="diet">
           {DIETS}
@@ -77,33 +77,51 @@ export function Connect() {
           <h2 className="font-head text-2xl font-bold">Your token</h2>
           <p>It works for 7 days. Keep it to yourself.</p>
           <Code>{token}</Code>
+          <h2 className="mt-4 font-head text-2xl font-bold">Step 2. Test it here</h2>
+          <button type="button" onClick={check} className="mt-2 rounded bg-mango px-4 py-2 font-bold">
+            Test the connection
+          </button>
+          <p role="status" className="mt-2">
+            {test}
+          </p>
         </section>
       )}
       <section>
-        <h2 className="font-head text-2xl font-bold">Cursor</h2>
-        <p>Put this in mcp.json.</p>
-        <Code>{cursor}</Code>
+        <h2 className="font-head text-2xl font-bold">Step 3. Add it to your app</h2>
+        <p>Open the one you use. The address is {url}</p>
+        {!token && <p>Make a token first, and it is filled in for you below.</p>}
+        {apps(url, t).map((a) => (
+          <details key={a.name} className="border-b border-line py-3">
+            <summary className="cursor-pointer font-head text-xl font-semibold">{a.name}</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 break-words">
+              {a.steps.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ol>
+            <Code>{a.code}</Code>
+          </details>
+        ))}
       </section>
       <section>
-        <h2 className="font-head text-2xl font-bold">Claude Desktop</h2>
-        <p>Put this in claude_desktop_config.json. It needs Node on your computer.</p>
-        <Code>{claude}</Code>
+        <h2 className="font-head text-2xl font-bold">Step 4. Order something</h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>Say: Find me paneer under 300. You should see dishes. With a dairy allergy they are refused.</li>
+          <li>Say: Add one of them. The reply shows your cart and total.</li>
+          <li>Say: Show me the order. You get a preview. Nothing is ordered yet.</li>
+          <li>Say: Yes, place it. You get an order id.</li>
+          <li>Say: Where is my order? To cancel, say so within about 90 seconds.</li>
+        </ol>
       </section>
       <section>
-        <h2 className="font-head text-2xl font-bold">Try saying</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Find me paneer under 300 and add one.</li>
-          <li>Show me the order before you place it.</li>
-          <li>Yes, place it. Then tell me where it is.</li>
-          <li>Cancel my order.</li>
-        </ul>
-        <p className="mt-2">
-          It cannot order anything you are allergic to, and it must show you a preview before it places an order.
-        </p>
-      </section>
-      <section>
-        <h2 className="font-head text-2xl font-bold">MCP Inspector</h2>
-        <Code>{`npx @modelcontextprotocol/inspector\n\nTransport: Streamable HTTP\nURL: ${url}\nHeader: Authorization: Bearer ${t}`}</Code>
+        <h2 className="font-head text-2xl font-bold">If something goes wrong</h2>
+        <dl className="mt-2 space-y-2">
+          {HELP.map(([q, a]) => (
+            <div key={q}>
+              <dt className="font-semibold">{q}</dt>
+              <dd className="break-words">{a}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </div>
   )
