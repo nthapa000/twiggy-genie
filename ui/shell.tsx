@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Mark } from './mark'
+import { SignIn } from './signin'
 
 const LINKS = [
   ['/', 'Order'],
   ['/orders', 'Orders'],
-  ['/me', 'You'],
   ['/connect', 'Connect agent'],
 ] as const
 
@@ -27,6 +27,16 @@ export function Header({ at }: { at: string }) {
           </Link>
         ))}
       </nav>
+      <div className="ml-auto flex items-center gap-4">
+        <Link
+          href="/me"
+          aria-current={at === '/me' ? 'page' : undefined}
+          className={`py-1 ${at === '/me' ? 'font-semibold text-ink' : 'text-soft'}`}
+        >
+          Profile
+        </Link>
+        <SignIn />
+      </div>
     </header>
   )
 }

@@ -8,6 +8,7 @@ import { canCancel, minutesLeft, stageAt, timeline } from '@/core/stage'
 import type { Db } from '@/db/client'
 import { carts, confirmations, orderItems, orders, restaurants, users } from '@/db/schema'
 import type { User } from './auth'
+import { member } from './auth'
 import { etaOf, full, lock, present, sum, unsafe } from './cart'
 import type { Full } from './cart'
 import { Oops, newId } from './oops'
@@ -117,6 +118,7 @@ export type Placed = {
 }
 
 export async function place(db: Db, caller: User, id: string, now = new Date()): Promise<Placed> {
+  member(caller)
   const out = await db.transaction(async (tx): Promise<Placed | null> => {
     // the profile as it is now, not as it was when the call arrived
     const [u = caller] = await tx.select().from(users).where(eq(users.id, caller.id))

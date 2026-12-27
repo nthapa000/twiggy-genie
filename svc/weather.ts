@@ -50,6 +50,6 @@ export async function today(db: Db, city: string, get: Get = fetch, now = new Da
     weather: w,
     ideas: ideas(slotAt(now), w)
       .filter((i) => served(i.query))
-      .slice(0, 4),
+      .slice(0, 5),
   }
 }

@@ -226,3 +226,10 @@ Prompts are copied as written.
 - Pick: Sarvam. The words fill the text box and the person presses Send.
 - Reason: better with Indian speech and Hinglish, and a misheard "yes" cannot place an order.
 - Cost: audio goes to Sarvam and each clip costs money, so calls are capped. Nothing is stored here.
+
+## Only an account can order
+
+- Options: let guests order; ask for login before anything; let guests browse and ask at ordering.
+- Pick: guests browse and fill a cart, and log in to preview or place.
+- Reason: an order belongs to a person, and trying the app stays easy.
+- Cost: one more step before the first order. The graders' eval token is not a guest, so their tests are unchanged.

@@ -20,7 +20,7 @@ const STOP = new Set(
      cheap budget quick fast open now today tonight delivery available restaurant place each only just can you
      lunch dinner breakfast brunch snack morning evening night khana kuch chahiye office home team family friend people person
      whatever they you recommend suggest mom dad kid wife husband cheapest
-     mujhe mujhko hume hai ho hain ho ka ke ki ko se mein me do dena de aur bhi ya ek wala wali andar tak ye yeh abhi jaldi sasta accha achha
+     mujhe mujhko hume hai ho hain ho ka ke ki ko se mein me do dena de aur bhi ya ek wala wali andar tak ye yeh abhi accha achha khilao batao pilao thoda bhookh bhukh lagi laga
      one two three four five six ten couple bengaluru bangalore mumbai bombay delhi hyderabad chennai pune`,
   ),
 )
@@ -56,6 +56,11 @@ export function read(q = ''): Read {
     (x) => (out.maxPrice = Number(x)),
   )
   take(/\bhot (?=chocolate|coffee|milk)/g, () => undefined)
+  take(/\b(?:aadhe|adhe|aadha) (?:ghante|ghanta)(?: (?:mein|me))?\b/g, () => (out.maxEta ??= 30))
+  // a number the person said has already been taken, so it wins
+  take(/\bjaldi\b/g, () => (out.maxEta ??= 30))
+  take(/\b(?:sasta|sasti|saste)\b/g, () => (out.maxPrice ??= 200))
+  s = s.replace(/\b(?:meetha|meethi|mitha|mithai)\b/g, 'dessert')
   take(
     new RegExp(
       `\\b(?:not|no|less|non|without|kam|${NOT}(?:\\s+anything)?)\\s+(?:too\\s+)?(?:spicy|hot|spice|teekha|tikha)\\b|\\bmild\\b`,
@@ -78,6 +83,7 @@ export function read(q = ''): Read {
   })
   take(/\beggetarian\b/g, () => (out.diet = 'eggetarian'))
   take(/\b(?:pure\s+)?veg(?:etarian)?\b/g, () => (out.diet = 'veg'))
+  take(/\bshakahari\b/g, () => (out.diet = 'veg'))
   take(/\bjain\b/g, () => (out.diet = 'jain'))
 
   out.words = split(s).filter((w) => !STOP.has(w))

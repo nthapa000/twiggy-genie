@@ -92,6 +92,18 @@ export async function guest(db: Db, body: unknown = {}) {
   return { user: u, token: await mint(db, u.id, 'web', 7) }
 }
 
+// guests may look around and fill a cart, but only an account can order
+export function member(u: User) {
+  if (u.kind === 'demo')
+    throw new Oops(
+      'LOGIN_REQUIRED',
+      'Please log in to place your order. Your cart is kept.',
+      'Ask them to log in.',
+      {},
+      401,
+    )
+}
+
 // the only way to loosen a rule: the person changes their own profile
 export async function update(db: Db, id: string, body: unknown): Promise<User> {
   const [old] = await db.select().from(users).where(eq(users.id, id))

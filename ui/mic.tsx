@@ -78,7 +78,7 @@ export function Mic({ heard, fail }: Props) {
 
   return (
     <>
-      {live && <Meter stream={live} />}
+      {live && <Meter stream={live} quiet={() => rec.current?.state === 'recording' && rec.current.stop()} />}
       <button
         type="button"
         disabled={state === 'busy'}

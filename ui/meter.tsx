@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const BARS = [0.4, 0.7, 1, 0.8, 0.55, 0.9, 0.45]
 
@@ -36,9 +36,22 @@ function useSeconds() {
 }
 
 // shown while recording, so the person can see that they are being heard
-export function Meter({ stream }: { stream: MediaStream }) {
+export function Meter({ stream, quiet }: { stream: MediaStream; quiet: () => void }) {
   const v = useLevel(stream)
   const n = useSeconds()
+  const loud = v > 0.08
+  const spoke = useRef(false)
+  const done = useRef(quiet)
+  // stop after a pause, but only once something has been said
+  useEffect(() => {
+    if (loud) {
+      spoke.current = true
+      return
+    }
+    if (!spoke.current) return
+    const t = setTimeout(() => done.current(), 1800)
+    return () => clearTimeout(t)
+  }, [loud])
   return (
     <div className="absolute inset-x-0 bottom-full flex items-center gap-4 border-t border-line bg-white px-5 py-3">
       <div aria-hidden className="flex h-10 items-center gap-1">
@@ -47,8 +60,8 @@ export function Meter({ stream }: { stream: MediaStream }) {
         ))}
       </div>
       <p className="flex-1 font-semibold">
-        <span role="status">{v > 0.08 ? 'Hearing you' : 'Listening, speak now'}</span>
-        <span className="block text-sm font-normal text-soft">Press the square when you finish</span>
+        <span role="status">{loud ? 'Hearing you' : 'Listening, speak now'}</span>
+        <span className="block text-sm font-normal text-soft">It stops when you pause</span>
       </p>
       <p className="text-sm text-soft">{n} of 30 s</p>
     </div>

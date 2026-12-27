@@ -1,11 +1,14 @@
 'use client'
 import { rupees } from './api'
+import { useGuest } from './signin'
 import { Share } from './share'
 import { Food } from './mark'
 import type { Genie } from './use-genie'
 
 export function Cart({ g }: { g: Genie }) {
   const c = g.cart
+  // asked again when the cart changes, because the first dish is what makes a guest
+  const { guest } = useGuest(c.total)
   const set = (dish_id: string, quantity: number, name: string) =>
     g.press({ action: 'set', dish_id, quantity }, quantity ? `${name}, make it ${quantity}` : `Remove ${name}`)
   const step = 'size-8 rounded border border-rim font-bold disabled:opacity-40'
@@ -63,7 +66,11 @@ export function Cart({ g }: { g: Genie }) {
           >
             Review order
           </button>
-          <p className="mt-2 text-sm text-mute">Nothing is ordered until you say yes on the next card.</p>
+          <p className="mt-2 text-sm text-mute">
+            {guest
+              ? 'You can check the price and time now. Log in to place the order.'
+              : 'Nothing is ordered until you say yes on the next card.'}
+          </p>
         </div>
       )}
       <Share dishes={c.lines.map((l) => `${l.quantity} × ${l.name}`)} place={c.restaurant?.name} total={c.total} />

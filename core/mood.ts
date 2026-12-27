@@ -17,26 +17,37 @@ const BY_SLOT: Record<Slot, [label: string, query: string][]> = {
     ['Dosa', 'dosa'],
     ['Idli', 'idli'],
     ['Paratha', 'paratha'],
+    ['Poha', 'poha'],
+    ['Uttapam', 'uttapam'],
   ],
   lunch: [
     ['Biryani', 'biryani'],
     ['Thali', 'thali'],
     ['Dal and rice', 'dal rice'],
+    ['Rolls', 'roll'],
+    ['Paneer', 'paneer'],
   ],
   snacks: [
     ['Chaat', 'chaat'],
     ['Samosa', 'samosa'],
     ['Sandwich', 'sandwich'],
+    ['Momos', 'momo'],
+    ['Pizza', 'pizza'],
+    ['Burger', 'burger'],
   ],
   dinner: [
     ['Paneer', 'paneer'],
     ['Biryani', 'biryani'],
     ['Noodles', 'noodles'],
+    ['Dal', 'dal'],
+    ['Dessert', 'dessert'],
   ],
   late: [
     ['Noodles', 'noodles'],
     ['Biryani', 'biryani'],
     ['Rolls', 'roll'],
+    ['Pizza', 'pizza'],
+    ['Dessert', 'dessert'],
   ],
 }
 const HOT_DAY = 34

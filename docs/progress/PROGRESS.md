@@ -143,3 +143,12 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - The guest note on You now links to log in, not only to sign up.
 - A new recording clears the old words from the box.
 - The cart has a Share the link button. It is a link, not a shared cart.
+
+## 27 December 2026: more from the bonus features
+
+- Voice stops by itself after a pause.
+- Hinglish reads meetha, sasta (up to 200 rupees), jaldi (30 minutes), shakahari and pyaaz.
+- More suggestions for each meal time, and a food joke on the home screen.
+- Log in is now a button in the header and on the You page.
+- A guest can browse and fill a cart, and see the price and time, but must log in to place. The cart is kept.
+- Profile moved to the right of the header.
