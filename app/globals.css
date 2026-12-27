@@ -31,9 +31,16 @@ body {
   outline-offset: 2px;
 }
 
-/* the pill round it draws the focus line instead */
-.quiet:focus-visible {
-  outline: none;
+/* a small lift for lists that open */
+.rise {
+  animation: rise 0.16s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
