@@ -6,16 +6,16 @@ const LINKS = [
   ['/', 'Order'],
   ['/orders', 'Orders'],
   ['/me', 'You'],
-  ['/connect', 'Connect'],
+  ['/connect', 'Connect agent'],
 ] as const
 
 export function Header({ at }: { at: string }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-line px-5 py-4">
+    <header className="flex flex-wrap items-center gap-x-12 gap-y-3 border-b border-line px-6 py-5">
       <Link href="/" className="flex items-center gap-2 font-head text-2xl font-extrabold">
         <Mark /> twiggy genie
       </Link>
-      <nav aria-label="Main" className="flex gap-5">
+      <nav aria-label="Main" className="flex flex-wrap gap-x-8 gap-y-1">
         {LINKS.map(([href, name]) => (
           <Link
             key={href}

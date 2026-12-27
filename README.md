@@ -44,6 +44,8 @@ curl -X POST https://twiggy-genie-taupe-psi.vercel.app/api/eval/token \
 - Menu descriptions never reach the model, so text planted there cannot give orders.
 - Chat can make your rules stricter, never looser. Only your profile can loosen them.
 
+To connect Cursor or Claude Desktop, see [docs/CONNECT.md](docs/CONNECT.md).
+
 ## Eval results
 
 50 cases: the 40 sample intents and 10 of our own (follow-ups, Hinglish, traps). Each gets a fresh user. Code judges the orders and cards, not the words.
