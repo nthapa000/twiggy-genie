@@ -23,6 +23,8 @@ export type Found = {
   // dishes that matched the wish but are not safe for this person
   blocked: { count: number; words: string[] }
   closed: Place[]
+  // open places the person asked for by name
+  named: Place[]
   // what is open in this city, so nobody has to guess
   kinds: string[]
   // words no menu knows
@@ -48,6 +50,8 @@ const SAME: Record<string, string> = {
   चावल: 'rice',
   मिठाई: 'dessert',
 }
+// short forms people type for words in a place's name
+const SHORT: Record<string, string> = { jnct: 'junction', jn: 'junction', jct: 'junction' }
 // the smaller of two limits, when either may be missing
 const low = (a = Infinity, b = Infinity) => Math.min(a, b)
 
@@ -62,6 +66,10 @@ export function fit(want: string[], d: Dish, p: Place): number {
 function byName(want: string[], p: Place): string[] | null {
   const n = split(p.name)
   if (n.every((w) => want.includes(w))) return want.filter((w) => !n.includes(w))
+  // with no number given, the name without its number is enough
+  const base = n.filter((w) => !/^\d+$/.test(w))
+  const bare = !want.some((w) => /^\d+$/.test(w))
+  if (bare && base.length > 1 && base.every((w) => want.includes(w))) return want.filter((w) => !base.includes(w))
   return want.length > 1 && want.every((w) => n.includes(w)) ? [] : null
 }
 
@@ -70,7 +78,7 @@ const score = (d: Dish, eta: number) => (d.rating / 5) * 0.5 + (1 - eta / 75) * 
 export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3): Found {
   // limits written in the sentence count as much as the ones given as fields
   const q = read(wish.query)
-  const want = q.words
+  const want = q.words.map((w) => SHORT[w] ?? w)
   const rules = tighten(base, q)
   const max = {
     price: low(wish.maxPrice, q.maxPrice),
@@ -81,10 +89,9 @@ export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3):
   const up = menus.filter((m) => m.place.open)
   const kind = read(wish.cuisine).words
   const named = menus.filter((m) => byName(want, m.place))
-  const pool = (named.length > 0 ? named : menus).filter((m) => {
-    const c = split(m.place.cuisine)
-    return kind.every((w) => c.includes(SAME[w] ?? w))
-  })
+  // a named place wins over a cuisine, which a model often guesses from the name
+  const pool =
+    named.length > 0 ? named : menus.filter((m) => kind.every((w) => split(m.place.cuisine).includes(SAME[w] ?? w)))
   const open = pool.filter((m) => m.place.open)
 
   // words no menu uses are set aside and reported, and then the match is not exact
@@ -143,6 +150,7 @@ export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3):
     },
     blocked: { count, words: [...words].sort() },
     closed: named.filter((m) => !m.place.open).map((m) => m.place),
+    named: named.filter((m) => m.place.open).map((m) => m.place),
     kinds: [...new Set(up.map((m) => m.place.cuisine))].sort(),
     unknown: [...unknown],
     cheapest,

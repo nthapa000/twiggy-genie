@@ -1,7 +1,7 @@
 import type { CartView, Event, Plate } from './events'
 import type { Reply } from './shop'
 
-type Dish = { dish_id: string; name: string; price: number; spice: number; eta_min?: number }
+type Dish = { dish_id: string; name: string; price: number; spice: number; eta_min?: number; restaurant?: string }
 type Found = Reply & {
   seen?: { places: number; open: number; safe: number }
   restaurants?: { name: string; dishes: Dish[] }[]
@@ -24,7 +24,7 @@ const plate = (d: Dish, place: string): Plate => ({
 function plates(r: Found): Plate[] {
   const rows = r.restaurants ?? []
   const picked = [0, 1, 2].flatMap((i) => rows.flatMap((x) => (x.dishes[i] ? [plate(x.dishes[i], x.name)] : [])))
-  const list = picked.length ? picked : (r.alternatives ?? []).map((d) => plate(d, ''))
+  const list = picked.length ? picked : (r.alternatives ?? []).map((d) => plate(d, d.restaurant ?? ''))
   return list.slice(0, MAX_PLATES)
 }
 

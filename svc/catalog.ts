@@ -88,7 +88,9 @@ export function instead(all: Menu[], u: User, rules: Rules, wish: Wish, n = 3) {
     // anything else, but never past a limit the person set
     ...near({ maxPrice: wish.maxPrice, maxEta: wish.maxEta }),
   ]
-  return [...new Map(list.map((p) => [p.dish.id, p])).values()].slice(0, n).map((p) => show(p.dish, p.eta))
+  const from = new Map(all.map((m) => [m.place.id, m.place.name]))
+  const top = [...new Map(list.map((p) => [p.dish.id, p])).values()].slice(0, n)
+  return top.map((p) => ({ ...show(p.dish, p.eta), restaurant: from.get(p.dish.placeId) }))
 }
 
 const inCity = async (db: Db, u: User) => (await menus(db)).filter((m) => m.place.city === u.city)
@@ -123,6 +125,10 @@ export async function search(db: Db, u: User, body: unknown) {
   } else if (none && f.closed.length > 0) {
     message = `${f.closed.map((p) => p.name).join(', ')} is closed now.`
     next = 'Say it is closed and offer the alternatives.'
+  } else if (none && f.named.length > 0) {
+    const names = f.named.map((p) => p.name).join(', ')
+    message = `${names} ${f.named.length > 1 ? 'are' : 'is'} open but has no "${what}".`
+    next = 'Say it is open and does not have that. Offer the alternatives and name their restaurants.'
   } else if (none) {
     message = `No open kitchen in ${u.city} has ${what}.`
     next = `Say so honestly. Open here: ${f.kinds.join(', ')}. Offer the alternatives.`
