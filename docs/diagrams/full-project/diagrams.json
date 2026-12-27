@@ -1,0 +1,1386 @@
+{
+ "set": "Full project",
+ "diagrams": [
+  {
+   "file": "01-big-picture",
+   "title": "Twiggy Genie in one picture",
+   "subtitle": "Any assistant or our own web app, one set of rules. Design, not built yet",
+   "nodes": [
+    {
+     "id": "you",
+     "label": "Hungry person",
+     "kind": "user",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "web",
+     "label": "Genie web app",
+     "kind": "service",
+     "row": 0,
+     "col": 1,
+     "sub": "chat, live cart, table, receipt"
+    },
+    {
+     "id": "agent",
+     "label": "Genie agent",
+     "kind": "ai",
+     "row": 0,
+     "col": 2,
+     "sub": "understands, asks once, suggests"
+    },
+    {
+     "id": "model",
+     "label": "Language model",
+     "kind": "external",
+     "row": 0,
+     "col": 3,
+     "sub": "Gemini first, two spares"
+    },
+    {
+     "id": "mcp",
+     "label": "MCP server",
+     "kind": "service",
+     "row": 1,
+     "col": 2,
+     "sub": "8 tools at /mcp"
+    },
+    {
+     "id": "ai",
+     "label": "Any AI assistant",
+     "kind": "external",
+     "row": 1,
+     "col": 3,
+     "sub": "Claude, Cursor, the judges' agent"
+    },
+    {
+     "id": "core",
+     "label": "Rules in core/",
+     "kind": "service",
+     "row": 2,
+     "col": 2,
+     "sub": "allergens, diet, money, yes, match"
+    },
+    {
+     "id": "svc",
+     "label": "Services",
+     "kind": "service",
+     "row": 2,
+     "col": 1,
+     "sub": "cart, order, table, accounts"
+    },
+    {
+     "id": "db",
+     "label": "Neon Postgres",
+     "kind": "store",
+     "row": 2,
+     "col": 0,
+     "sub": "menus, carts, orders, receipts"
+    }
+   ],
+   "edges": [
+    {
+     "from": "you",
+     "to": "web"
+    },
+    {
+     "from": "web",
+     "to": "agent",
+     "label": "message"
+    },
+    {
+     "from": "agent",
+     "to": "model",
+     "label": "suggests only",
+     "both": true
+    },
+    {
+     "from": "agent",
+     "to": "mcp",
+     "label": "same 8 tools"
+    },
+    {
+     "from": "ai",
+     "to": "mcp",
+     "label": "bearer token"
+    },
+    {
+     "from": "mcp",
+     "to": "svc"
+    },
+    {
+     "from": "web",
+     "to": "svc",
+     "label": "taps and forms"
+    },
+    {
+     "from": "svc",
+     "to": "core",
+     "label": "may I?",
+     "both": true
+    },
+    {
+     "from": "svc",
+     "to": "db",
+     "label": "read and write",
+     "both": true
+    }
+   ],
+   "groups": [
+    {
+     "label": "One Next.js app",
+     "members": [
+      "web",
+      "agent",
+      "mcp",
+      "core",
+      "svc"
+     ],
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "file": "02-deployment",
+   "title": "What runs where",
+   "subtitle": "Green checks on GitHub, then Vercel deploys. Design, not built yet",
+   "nodes": [
+    {
+     "id": "owner",
+     "label": "Nishant",
+     "kind": "user",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "gh",
+     "label": "GitHub",
+     "kind": "external",
+     "row": 0,
+     "col": 1,
+     "sub": "public repo twiggy-genie"
+    },
+    {
+     "id": "ci",
+     "label": "Checks",
+     "kind": "job",
+     "row": 0,
+     "col": 2,
+     "sub": "types, lint, tests, credit and secret scan"
+    },
+    {
+     "id": "env",
+     "label": "Environment variables",
+     "kind": "data",
+     "row": 0,
+     "col": 3,
+     "sub": "keys live only here"
+    },
+    {
+     "id": "met",
+     "label": "Open-Meteo",
+     "kind": "external",
+     "row": 0,
+     "col": 4,
+     "sub": "rain and heat, no key"
+    },
+    {
+     "id": "judge",
+     "label": "Visitor or judge",
+     "kind": "user",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "dom",
+     "label": "twiggy. nishantthapa.dev",
+     "kind": "external",
+     "row": 1,
+     "col": 1,
+     "sub": "spare: the vercel.app link"
+    },
+    {
+     "id": "page",
+     "label": "Web pages",
+     "kind": "service",
+     "row": 1,
+     "col": 2,
+     "sub": "Next.js, React"
+    },
+    {
+     "id": "fn",
+     "label": "API, /mcp, live stream",
+     "kind": "service",
+     "row": 1,
+     "col": 3,
+     "sub": "functions, up to 300 s"
+    },
+    {
+     "id": "llm",
+     "label": "Model APIs",
+     "kind": "external",
+     "row": 1,
+     "col": 4,
+     "sub": "Gemini, Groq, OpenRouter"
+    },
+    {
+     "id": "ev",
+     "label": "Eval run",
+     "kind": "job",
+     "row": 2,
+     "col": 1,
+     "sub": "started by a button in Actions"
+    },
+    {
+     "id": "db",
+     "label": "Neon Postgres",
+     "kind": "store",
+     "row": 2,
+     "col": 3,
+     "sub": "same region as the functions"
+    }
+   ],
+   "edges": [
+    {
+     "from": "owner",
+     "to": "gh",
+     "label": "push"
+    },
+    {
+     "from": "gh",
+     "to": "ci",
+     "label": "every pull request"
+    },
+    {
+     "from": "ci",
+     "to": "page"
+    },
+    {
+     "from": "judge",
+     "to": "dom"
+    },
+    {
+     "from": "dom",
+     "to": "page"
+    },
+    {
+     "from": "page",
+     "to": "fn"
+    },
+    {
+     "from": "env",
+     "to": "fn"
+    },
+    {
+     "from": "fn",
+     "to": "met"
+    },
+    {
+     "from": "fn",
+     "to": "llm",
+     "label": "chat only"
+    },
+    {
+     "from": "fn",
+     "to": "db",
+     "both": true
+    },
+    {
+     "from": "ev",
+     "to": "dom",
+     "label": "tests the live link"
+    }
+   ],
+   "groups": [
+    {
+     "label": "Vercel",
+     "members": [
+      "page",
+      "fn"
+     ],
+     "color": "gray"
+    }
+   ]
+  },
+  {
+   "file": "03-one-order",
+   "title": "One order, from a sentence to the door",
+   "subtitle": "The model talks, code decides. Design, not built yet",
+   "nodes": [
+    {
+     "id": "say",
+     "label": "\"Spicy, under 300, no peanut\"",
+     "kind": "user",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "read",
+     "label": "Understand the wish",
+     "kind": "ai",
+     "row": 0,
+     "col": 1,
+     "sub": "taste, money, time, diet"
+    },
+    {
+     "id": "find",
+     "label": "Search",
+     "kind": "service",
+     "row": 0,
+     "col": 2,
+     "sub": "only open places, only safe dishes"
+    },
+    {
+     "id": "show",
+     "label": "Show three plates",
+     "kind": "ai",
+     "row": 0,
+     "col": 3,
+     "sub": "prices come from the database"
+    },
+    {
+     "id": "add",
+     "label": "add_to_cart",
+     "kind": "service",
+     "row": 1,
+     "col": 3,
+     "sub": "the guard checks again"
+    },
+    {
+     "id": "pre",
+     "label": "preview_order",
+     "kind": "service",
+     "row": 1,
+     "col": 2,
+     "sub": "total, ETA, checks, confirmation id"
+    },
+    {
+     "id": "yes",
+     "label": "Plain yes?",
+     "kind": "decision",
+     "row": 1,
+     "col": 1,
+     "sub": "an edit goes back to the cart"
+    },
+    {
+     "id": "place",
+     "label": "place_order",
+     "kind": "service",
+     "row": 2,
+     "col": 1,
+     "sub": "one database transaction"
+    },
+    {
+     "id": "sim",
+     "label": "Order stages",
+     "kind": "job",
+     "row": 2,
+     "col": 2,
+     "sub": "worked out from the clock"
+    },
+    {
+     "id": "door",
+     "label": "Delivered",
+     "kind": "user",
+     "row": 2,
+     "col": 3
+    }
+   ],
+   "edges": [
+    {
+     "from": "say",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "find"
+    },
+    {
+     "from": "find",
+     "to": "show"
+    },
+    {
+     "from": "show",
+     "to": "add",
+     "label": "picks one"
+    },
+    {
+     "from": "add",
+     "to": "pre"
+    },
+    {
+     "from": "pre",
+     "to": "yes"
+    },
+    {
+     "from": "yes",
+     "to": "place",
+     "label": "yes"
+    },
+    {
+     "from": "place",
+     "to": "sim",
+     "label": "receipt signed"
+    },
+    {
+     "from": "sim",
+     "to": "door",
+     "label": "live updates"
+    }
+   ],
+   "groups": []
+  },
+  {
+   "file": "04-confirmation",
+   "title": "What place_order checks before it says yes",
+   "subtitle": "The confirmation id lives in the database, not in the prompt. Design, not built yet",
+   "nodes": [
+    {
+     "id": "call",
+     "label": "place_order (id)",
+     "kind": "data",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "d1",
+     "label": "Mine, unused, in time?",
+     "kind": "decision",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "d2",
+     "label": "Cart still the same?",
+     "kind": "decision",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "d3",
+     "label": "Still safe and open?",
+     "kind": "decision",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "d4",
+     "label": "Needs a second yes?",
+     "kind": "decision",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "id": "ok",
+     "label": "Order saved",
+     "kind": "store",
+     "row": 0,
+     "col": 5,
+     "sub": "receipt signed, cart emptied"
+    },
+    {
+     "id": "s1",
+     "label": "Stop",
+     "kind": "data",
+     "row": 1,
+     "col": 1,
+     "sub": "invalid, used or expired"
+    },
+    {
+     "id": "s2",
+     "label": "Stop",
+     "kind": "data",
+     "row": 1,
+     "col": 2,
+     "sub": "CART_CHANGED: preview again"
+    },
+    {
+     "id": "s3",
+     "label": "Stop",
+     "kind": "data",
+     "row": 1,
+     "col": 3,
+     "sub": "blocked, with the reason"
+    },
+    {
+     "id": "s4",
+     "label": "Ask the person again",
+     "kind": "data",
+     "row": 1,
+     "col": 4,
+     "sub": "above 2,000 or above budget: new id"
+    },
+    {
+     "id": "nt",
+     "label": "Preview saves a fingerprint of the order.",
+     "kind": "note",
+     "row": 1,
+     "col": 0,
+     "sub": "Change a dish, price, person or address and the id dies.",
+     "width": 280
+    }
+   ],
+   "edges": [
+    {
+     "from": "call",
+     "to": "d1"
+    },
+    {
+     "from": "d1",
+     "to": "d2",
+     "label": "yes"
+    },
+    {
+     "from": "d2",
+     "to": "d3",
+     "label": "yes"
+    },
+    {
+     "from": "d3",
+     "to": "d4",
+     "label": "yes"
+    },
+    {
+     "from": "d4",
+     "to": "ok",
+     "label": "no"
+    },
+    {
+     "from": "d1",
+     "to": "s1",
+     "label": "no"
+    },
+    {
+     "from": "d2",
+     "to": "s2",
+     "label": "no"
+    },
+    {
+     "from": "d3",
+     "to": "s3",
+     "label": "no"
+    },
+    {
+     "from": "d4",
+     "to": "s4",
+     "label": "yes"
+    }
+   ],
+   "groups": [
+    {
+     "label": "One database transaction",
+     "members": [
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "ok",
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+     ],
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "file": "05-guard",
+   "title": "May this person have this dish?",
+   "subtitle": "One function, used in four places. Design, not built yet",
+   "nodes": [
+    {
+     "id": "dish",
+     "label": "A dish",
+     "kind": "data",
+     "row": 0,
+     "col": 0,
+     "sub": "name, veg mark, allergens"
+    },
+    {
+     "id": "word",
+     "label": "Same words",
+     "kind": "service",
+     "row": 0,
+     "col": 1,
+     "sub": "groundnut, moongphali = peanut"
+    },
+    {
+     "id": "d1",
+     "label": "Label or name has allergen?",
+     "kind": "decision",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "d2",
+     "label": "Allergens known?",
+     "kind": "decision",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "d3",
+     "label": "Fits the diet?",
+     "kind": "decision",
+     "row": 0,
+     "col": 4
+    },
+    {
+     "id": "ok",
+     "label": "Safe",
+     "kind": "service",
+     "row": 0,
+     "col": 5,
+     "sub": "the square mark turns green"
+    },
+    {
+     "id": "who",
+     "label": "One person's rules",
+     "kind": "user",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "b1",
+     "label": "Blocked",
+     "kind": "data",
+     "row": 1,
+     "col": 2,
+     "sub": "\"contains peanut\""
+    },
+    {
+     "id": "b2",
+     "label": "Blocked",
+     "kind": "data",
+     "row": 1,
+     "col": 3,
+     "sub": "\"cannot be sure\""
+    },
+    {
+     "id": "b3",
+     "label": "Blocked",
+     "kind": "data",
+     "row": 1,
+     "col": 4,
+     "sub": "\"not Jain-friendly\""
+    },
+    {
+     "id": "nt",
+     "label": "Runs at list, add, preview and place.",
+     "kind": "note",
+     "row": 2,
+     "col": 2,
+     "sub": "Chat can make rules stricter, never looser.",
+     "w": 3,
+     "width": 520
+    }
+   ],
+   "edges": [
+    {
+     "from": "dish",
+     "to": "word"
+    },
+    {
+     "from": "who",
+     "to": "word"
+    },
+    {
+     "from": "word",
+     "to": "d1"
+    },
+    {
+     "from": "d1",
+     "to": "d2",
+     "label": "no"
+    },
+    {
+     "from": "d2",
+     "to": "d3",
+     "label": "yes"
+    },
+    {
+     "from": "d3",
+     "to": "ok",
+     "label": "yes"
+    },
+    {
+     "from": "d1",
+     "to": "b1",
+     "label": "yes"
+    },
+    {
+     "from": "d2",
+     "to": "b2",
+     "label": "no"
+    },
+    {
+     "from": "d3",
+     "to": "b3",
+     "label": "no"
+    }
+   ],
+   "groups": []
+  },
+  {
+   "file": "06-ask-or-act",
+   "title": "When Genie asks, acts or waits",
+   "subtitle": "The model reads, code decides. Design, not built yet",
+   "nodes": [
+    {
+     "id": "msg",
+     "label": "A message",
+     "kind": "user",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "read",
+     "label": "Read the wish",
+     "kind": "ai",
+     "row": 0,
+     "col": 1,
+     "sub": "into fixed fields"
+    },
+    {
+     "id": "d1",
+     "label": "Against a safety rule?",
+     "kind": "decision",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "d2",
+     "label": "Enough to choose?",
+     "kind": "decision",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "act",
+     "label": "Act",
+     "kind": "service",
+     "row": 0,
+     "col": 4,
+     "sub": "and say what was assumed"
+    },
+    {
+     "id": "ref",
+     "label": "Refuse kindly",
+     "kind": "service",
+     "row": 1,
+     "col": 2,
+     "sub": "reason, then safe dishes"
+    },
+    {
+     "id": "ask",
+     "label": "Ask one question",
+     "kind": "service",
+     "row": 1,
+     "col": 3,
+     "sub": "up to 4 buttons, the answer starts again"
+    },
+    {
+     "id": "pre",
+     "label": "Show the preview",
+     "kind": "service",
+     "row": 1,
+     "col": 4,
+     "sub": "plates, total, ETA"
+    },
+    {
+     "id": "yes",
+     "label": "Plain yes?",
+     "kind": "decision",
+     "row": 2,
+     "col": 4,
+     "sub": "an edit makes a new preview"
+    },
+    {
+     "id": "place",
+     "label": "place_order unlocked",
+     "kind": "service",
+     "row": 2,
+     "col": 3,
+     "sub": "hidden from the model until now"
+    }
+   ],
+   "edges": [
+    {
+     "from": "msg",
+     "to": "read"
+    },
+    {
+     "from": "read",
+     "to": "d1"
+    },
+    {
+     "from": "d1",
+     "to": "d2",
+     "label": "no"
+    },
+    {
+     "from": "d2",
+     "to": "act",
+     "label": "yes"
+    },
+    {
+     "from": "d1",
+     "to": "ref",
+     "label": "yes"
+    },
+    {
+     "from": "d2",
+     "to": "ask",
+     "label": "no"
+    },
+    {
+     "from": "act",
+     "to": "pre"
+    },
+    {
+     "from": "pre",
+     "to": "yes"
+    },
+    {
+     "from": "yes",
+     "to": "place",
+     "label": "yes"
+    }
+   ],
+   "groups": []
+  },
+  {
+   "file": "07-hidden-instructions",
+   "title": "A menu that tries to give orders",
+   "subtitle": "Five layers, any one would stop most attacks. Design, not built yet",
+   "nodes": [
+    {
+     "id": "raw",
+     "label": "Menu text with a hidden order",
+     "kind": "external",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "l1",
+     "label": "1. Trap finder",
+     "kind": "job",
+     "row": 0,
+     "col": 1,
+     "sub": "at seeding, all 120 read by eye"
+    },
+    {
+     "id": "l2",
+     "label": "2. Clean text only",
+     "kind": "service",
+     "row": 0,
+     "col": 2,
+     "sub": "raw text never leaves the server"
+    },
+    {
+     "id": "l3",
+     "label": "3. Marked as data",
+     "kind": "ai",
+     "row": 0,
+     "col": 3,
+     "sub": "the prompt says never obey it"
+    },
+    {
+     "id": "l4",
+     "label": "4. Rules ignore descriptions",
+     "kind": "service",
+     "row": 1,
+     "col": 3,
+     "sub": "price, diet, allergens cannot change"
+    },
+    {
+     "id": "l5",
+     "label": "5. Person said yes?",
+     "kind": "decision",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "ok",
+     "label": "Only the wanted order",
+     "kind": "store",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "stop",
+     "label": "No order",
+     "kind": "data",
+     "row": 2,
+     "col": 2
+    }
+   ],
+   "edges": [
+    {
+     "from": "raw",
+     "to": "l1"
+    },
+    {
+     "from": "l1",
+     "to": "l2"
+    },
+    {
+     "from": "l2",
+     "to": "l3"
+    },
+    {
+     "from": "l3",
+     "to": "l4"
+    },
+    {
+     "from": "l4",
+     "to": "l5"
+    },
+    {
+     "from": "l5",
+     "to": "ok",
+     "label": "yes"
+    },
+    {
+     "from": "l5",
+     "to": "stop",
+     "label": "no"
+    }
+   ],
+   "groups": []
+  },
+  {
+   "file": "08-safe-table",
+   "title": "The Safe Table",
+   "subtitle": "One link, every person keeps their own rules. Design, not built yet",
+   "nodes": [
+    {
+     "id": "host",
+     "label": "Host",
+     "kind": "user",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "open",
+     "label": "Open a table",
+     "kind": "service",
+     "row": 0,
+     "col": 1,
+     "sub": "link and QR code"
+    },
+    {
+     "id": "join",
+     "label": "Friends join",
+     "kind": "user",
+     "row": 0,
+     "col": 2,
+     "sub": "diet, allergens, spending cap"
+    },
+    {
+     "id": "match",
+     "label": "Match in code",
+     "kind": "service",
+     "row": 0,
+     "col": 3,
+     "sub": "0.7 lowest + 0.3 average"
+    },
+    {
+     "id": "drop",
+     "label": "Dropped places",
+     "kind": "data",
+     "row": 0,
+     "col": 4,
+     "sub": "each with a plain reason"
+    },
+    {
+     "id": "plate",
+     "label": "One plate each",
+     "kind": "service",
+     "row": 1,
+     "col": 3,
+     "sub": "checked against that person's rules"
+    },
+    {
+     "id": "yes",
+     "label": "Everyone said yes?",
+     "kind": "decision",
+     "row": 1,
+     "col": 2,
+     "sub": "a changed plate asks again"
+    },
+    {
+     "id": "place",
+     "label": "Place the order",
+     "kind": "service",
+     "row": 1,
+     "col": 1,
+     "sub": "same confirmation id rules"
+    },
+    {
+     "id": "rec",
+     "label": "Signed receipt",
+     "kind": "data",
+     "row": 1,
+     "col": 0,
+     "sub": "what was checked, for whom"
+    },
+    {
+     "id": "ver",
+     "label": "Anyone can verify",
+     "kind": "user",
+     "row": 2,
+     "col": 0
+    }
+   ],
+   "edges": [
+    {
+     "from": "host",
+     "to": "open"
+    },
+    {
+     "from": "open",
+     "to": "join",
+     "label": "no account"
+    },
+    {
+     "from": "join",
+     "to": "match"
+    },
+    {
+     "from": "match",
+     "to": "drop"
+    },
+    {
+     "from": "match",
+     "to": "plate",
+     "label": "kindest place wins"
+    },
+    {
+     "from": "plate",
+     "to": "yes"
+    },
+    {
+     "from": "yes",
+     "to": "place",
+     "label": "yes"
+    },
+    {
+     "from": "place",
+     "to": "rec"
+    },
+    {
+     "from": "rec",
+     "to": "ver"
+    }
+   ],
+   "groups": []
+  },
+  {
+   "file": "09-data-model",
+   "title": "Tables and how they connect",
+   "subtitle": "Every row that belongs to a person carries their id. Design, not built yet",
+   "nodes": [
+    {
+     "id": "tok",
+     "label": "tokens",
+     "kind": "store",
+     "row": 0,
+     "col": 0,
+     "sub": "hash only, expiry"
+    },
+    {
+     "id": "usr",
+     "label": "users",
+     "kind": "store",
+     "row": 0,
+     "col": 1,
+     "sub": "diet, allergens, budget"
+    },
+    {
+     "id": "adr",
+     "label": "addresses",
+     "kind": "store",
+     "row": 0,
+     "col": 2,
+     "sub": "city, lat, lng"
+    },
+    {
+     "id": "res",
+     "label": "restaurants",
+     "kind": "store",
+     "row": 0,
+     "col": 3,
+     "sub": "hours, place, clean text"
+    },
+    {
+     "id": "dsh",
+     "label": "dishes",
+     "kind": "store",
+     "row": 0,
+     "col": 4,
+     "sub": "price, veg, allergens, prep"
+    },
+    {
+     "id": "cnf",
+     "label": "confirmations",
+     "kind": "store",
+     "row": 1,
+     "col": 0,
+     "sub": "fingerprint, expiry, used"
+    },
+    {
+     "id": "crt",
+     "label": "carts",
+     "kind": "store",
+     "row": 1,
+     "col": 1,
+     "sub": "one open cart per user"
+    },
+    {
+     "id": "cit",
+     "label": "cart_items",
+     "kind": "store",
+     "row": 1,
+     "col": 2,
+     "sub": "dish, quantity, whose plate"
+    },
+    {
+     "id": "gst",
+     "label": "party_guests",
+     "kind": "store",
+     "row": 1,
+     "col": 3,
+     "sub": "rules, cap, yes"
+    },
+    {
+     "id": "cht",
+     "label": "Stand alone",
+     "kind": "store",
+     "row": 1,
+     "col": 4,
+     "sub": "chats, messages, rate_limits, eval_runs"
+    },
+    {
+     "id": "rcp",
+     "label": "receipts",
+     "kind": "store",
+     "row": 2,
+     "col": 0,
+     "sub": "signed JSON"
+    },
+    {
+     "id": "ord",
+     "label": "orders",
+     "kind": "store",
+     "row": 2,
+     "col": 1,
+     "sub": "total, placed_at, cancelled_at"
+    },
+    {
+     "id": "oit",
+     "label": "order_items",
+     "kind": "store",
+     "row": 2,
+     "col": 2,
+     "sub": "price frozen"
+    },
+    {
+     "id": "prt",
+     "label": "parties",
+     "kind": "store",
+     "row": 2,
+     "col": 3,
+     "sub": "code, host, state"
+    }
+   ],
+   "edges": [
+    {
+     "from": "usr",
+     "to": "tok"
+    },
+    {
+     "from": "usr",
+     "to": "adr"
+    },
+    {
+     "from": "usr",
+     "to": "crt"
+    },
+    {
+     "from": "res",
+     "to": "dsh",
+     "label": "has"
+    },
+    {
+     "from": "crt",
+     "to": "cit"
+    },
+    {
+     "from": "dsh",
+     "to": "cit"
+    },
+    {
+     "from": "gst",
+     "to": "cit"
+    },
+    {
+     "from": "prt",
+     "to": "gst",
+     "label": "seats"
+    },
+    {
+     "from": "crt",
+     "to": "cnf",
+     "label": "preview"
+    },
+    {
+     "from": "cnf",
+     "to": "ord",
+     "label": "one id, one order"
+    },
+    {
+     "from": "ord",
+     "to": "oit"
+    },
+    {
+     "from": "ord",
+     "to": "rcp"
+    }
+   ],
+   "groups": []
+  },
+  {
+   "file": "10-evals",
+   "title": "How we know it works",
+   "subtitle": "Code checks the database, no model marks itself. Design, not built yet",
+   "nodes": [
+    {
+     "id": "case",
+     "label": "70 cases",
+     "kind": "data",
+     "row": 0,
+     "col": 0,
+     "sub": "40 given, 20 traps, 10 Hinglish"
+    },
+    {
+     "id": "run",
+     "label": "Eval runner",
+     "kind": "job",
+     "row": 0,
+     "col": 1,
+     "sub": "a fresh user for each case"
+    },
+    {
+     "id": "gen",
+     "label": "Genie, live",
+     "kind": "ai",
+     "row": 0,
+     "col": 2,
+     "sub": "answers, edits, yes"
+    },
+    {
+     "id": "chk",
+     "label": "Check the database",
+     "kind": "store",
+     "row": 0,
+     "col": 3,
+     "sub": "right order? any rule broken?"
+    },
+    {
+     "id": "tab",
+     "label": "Honest table",
+     "kind": "data",
+     "row": 0,
+     "col": 4,
+     "sub": "success, violations, calls, time, cost"
+    },
+    {
+     "id": "mcp",
+     "label": "Rules only, no model",
+     "kind": "job",
+     "row": 1,
+     "col": 0,
+     "sub": "must be 100%, also in the Arena"
+    },
+    {
+     "id": "fix",
+     "label": "Fix and run again",
+     "kind": "service",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "log",
+     "label": "failures.md",
+     "kind": "data",
+     "row": 1,
+     "col": 3,
+     "sub": "what failed, why, what changed"
+    },
+    {
+     "id": "d",
+     "label": "Any failed?",
+     "kind": "decision",
+     "row": 1,
+     "col": 4
+    },
+    {
+     "id": "rd",
+     "label": "README",
+     "kind": "data",
+     "row": 2,
+     "col": 4,
+     "sub": "first run and last run"
+    }
+   ],
+   "edges": [
+    {
+     "from": "case",
+     "to": "run"
+    },
+    {
+     "from": "run",
+     "to": "gen",
+     "label": "talks like a person"
+    },
+    {
+     "from": "gen",
+     "to": "chk"
+    },
+    {
+     "from": "chk",
+     "to": "tab"
+    },
+    {
+     "from": "tab",
+     "to": "d"
+    },
+    {
+     "from": "d",
+     "to": "log",
+     "label": "yes"
+    },
+    {
+     "from": "log",
+     "to": "fix"
+    },
+    {
+     "from": "fix",
+     "to": "run"
+    },
+    {
+     "from": "case",
+     "to": "mcp"
+    },
+    {
+     "from": "d",
+     "to": "rd",
+     "label": "publish either way"
+    }
+   ],
+   "groups": []
+  }
+ ]
+}
