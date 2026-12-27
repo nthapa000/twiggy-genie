@@ -9,7 +9,7 @@ export async function confirm(s: Session) {
   s.pending = null
   const r = await use(s, 'place_order', { confirmation_id: p.id })
   if (r.ok && r.placed) return say(s, r.message ?? 'Placed.')
-  if (r.ok && r.confirmation_id) {
+  if (r.confirmation_id) {
     // above 2,000, over budget or an unchecked allergen: ask once more
     s.pending = { id: r.confirmation_id as string, total: r.total as number, step: 2 }
     const cart = await s.shop.run('view_cart')

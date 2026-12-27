@@ -42,7 +42,8 @@ function search(r: Found): Event[] {
 
 // turns a tool reply into what the screen shows
 export function show(tool: string, r: Reply): Event[] {
-  if (!r.ok) return [trace(r.message ?? 'Refused', false), ...search(r as Found)]
+  // a second yes comes back as not ok, but still carries the card's id
+  if (!r.ok && !r.confirmation_id) return [trace(r.message ?? 'Refused', false), ...search(r as Found)]
   const total = r.total as number
   switch (tool) {
     case 'search_restaurants':
