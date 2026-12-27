@@ -16,7 +16,8 @@ export function setCookie(token: string, days = 30) {
   const safe = process.env.NODE_ENV === 'production' ? '; Secure' : ''
   return { 'set-cookie': `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${days * 86400}${safe}` }
 }
-const cookieOf = (r: Request) => r.headers.get('cookie')?.match(new RegExp(`(?:^|; )${COOKIE}=([^;]+)`))?.[1] ?? ''
+export const cookieOf = (r: Request) =>
+  r.headers.get('cookie')?.match(new RegExp(`(?:^|; )${COOKIE}=([^;]+)`))?.[1] ?? ''
 const bearerOf = (r: Request) => r.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1] ?? ''
 
 export function fail(e: unknown): Response {

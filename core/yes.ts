@@ -24,3 +24,20 @@ export function isYes(msg: string): boolean {
   // one other word, such as "but", "two" or "no", makes it something else
   return WHOLE.test(s) && SOME.test(s)
 }
+
+// cancelling cannot be undone. Without a model, only a whole message that says so counts
+const CANCEL =
+  /^(?:please )?(?:(?:cancel|radd)(?: (?:it|this|that|(?:my |the )?(?:last )?order))?(?: (?:kar do|kardo|karo))?|(?:mera )?order (?:cancel|radd)(?: (?:kar do|kardo|karo))?|ऑर्डर रद्द कर दो)(?: please)?$/
+export const isCancel = (msg: string) =>
+  CANCEL.test(
+    msg
+      .toLowerCase()
+      .replace(/[!.,।]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  )
+
+// for the model's tool: the person spoke of cancelling, and neither refused it nor only asked
+export const mayCancel = (msg: string) =>
+  /cancel|radd|रद्द/i.test(msg) &&
+  !/\b(don'?t|do not|never|not|mat|nahi|nahin|can i|could i|if i|later)\b|मत|नहीं/i.test(msg)

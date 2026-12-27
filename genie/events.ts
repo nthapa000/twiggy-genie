@@ -1,0 +1,31 @@
+// everything the screen can be told, one JSON line each
+export type Plate = { dish_id: string; name: string; price: number; spice: number; place: string; eta?: number }
+export type Line = { dish_id: string; name: string; price: number; quantity: number; line_total: number }
+export type CartView = {
+  restaurant: { id: string; name: string } | null
+  lines: Line[]
+  total: number
+  eta_min: number
+}
+
+export type Event =
+  | { type: 'start'; chat: string }
+  | { type: 'trace'; text: string; ok: boolean }
+  | { type: 'text'; text: string }
+  | { type: 'plates'; plates: Plate[] }
+  | { type: 'cart'; cart: CartView }
+  | {
+      type: 'preview'
+      id: string
+      total: number
+      eta_min: number
+      restaurant: string
+      lines: Line[]
+      deliver_to: string
+      checks: string[]
+      second: boolean
+    }
+  | { type: 'ask'; question: string; options: string[] }
+  // the dish is from another kitchen, so the cart must be emptied first
+  | { type: 'swap'; dish_id: string; text: string }
+  | { type: 'order'; order_id: string; status: string; total: number; eta_min: number; restaurant: string }

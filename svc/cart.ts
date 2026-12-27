@@ -198,3 +198,11 @@ export async function put(db: Db, u: User, body: unknown) {
   }
   return out
 }
+
+// rules said in chat stay on the open cart, so preview and place obey them too
+export const hold = (db: Db, u: User, more: { diet: Diet; avoid: string[] }) =>
+  db.transaction(async (tx) => {
+    const c = await lock(tx, u)
+    const r = tighten({ diet: c.diet ?? 'nonveg', avoid: c.avoid }, more)
+    await tx.update(carts).set({ diet: r.diet, avoid: r.avoid }).where(eq(carts.id, c.id))
+  })
