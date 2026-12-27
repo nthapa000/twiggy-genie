@@ -8,6 +8,7 @@ import { Header } from './shell'
 import { useCities } from './use-cities'
 import { useGenie } from './use-genie'
 import { Ideas } from './ideas'
+import { Joke } from './joke'
 import { Hear, Mic, useVoice } from './mic'
 
 const TRY = ['Spicy paneer under 300', 'Dinner in 30 minutes', 'I am Jain, what can I eat?', 'Kuch teekha khilao']
@@ -47,6 +48,7 @@ export function Genie() {
               <p className="mt-4 text-lg text-soft">
                 Say what you want, your price and your time. Say what you cannot eat. No account needed.
               </p>
+              <Joke />
               <div className="mt-6 flex flex-wrap gap-2">
                 {TRY.map((t) => (
                   <button

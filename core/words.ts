@@ -15,6 +15,7 @@ const NAMES: Record<string, string> = {
   fish: 'fish machli machhi tuna salmon',
   sesame: 'sesame til tahini',
   mustard: 'mustard sarson',
+  onion: 'onion pyaaz pyaz pyaj kanda',
   // one word that stands for two allergens
   'peanut tree_nut': 'nut',
   'fish shellfish': 'seafood',
