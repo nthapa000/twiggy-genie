@@ -46,7 +46,7 @@ const orders = async (token: string) => {
 
 async function one(c: Case): Promise<Row> {
   const seen: Seen = { shown: [], asked: false, replied: false, cards: [], orders: 0, early: false, error: '' }
-  const row: Row = { id: String(c.id), why: [], unsafe: 0, tools: 0, ms: [], tokIn: 0, tokOut: 0, models: [] }
+  const row: Row = { id: String(c.id), why: [], unsafe: 0, tools: 0, ms: [], tokIn: 0, tokOut: 0, models: [], said: [] }
   let chat: string | undefined
   let token = ''
   let card = ''
@@ -79,6 +79,7 @@ async function one(c: Case): Promise<Row> {
         row.tokIn += e.tokIn
         row.tokOut += e.tokOut
         row.models.push(e.model)
+        if (path === '/api/genie') row.said.push(e.model)
       }
     }
   }

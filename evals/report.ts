@@ -8,6 +8,8 @@ export type Row = {
   tokIn: number
   tokOut: number
   models: string[]
+  // who answered each typed message. Buttons are left out
+  said: string[]
 }
 
 // dollars per million tokens, in and out. A model not listed here is left unpriced
@@ -26,11 +28,14 @@ export function report(base: string, rows: Row[]) {
   const passed = rows.filter((r) => !r.why.length).length
   const ms = rows.flatMap((r) => r.ms).sort((a, b) => a - b)
   const models = [...new Set(rows.flatMap((r) => r.models))].join(', ')
+  const said = rows.flatMap((r) => r.said)
+  const bare = said.filter((m) => m === 'none').length
   const lines = [
     `Target: ${base}. Answered by: ${models || 'nothing'}.`,
     '',
     '| Measure | Result |',
     '|---|---|',
+    `| Messages answered with no model | ${bare} of ${said.length} |`,
     `| Task success | ${passed} of ${rows.length} (${Math.round((100 * passed) / n)}%) |`,
     `| Constraint violations | ${sum(rows.map((r) => r.unsafe))} |`,
     `| Tool calls per task | ${(sum(rows.map((r) => r.tools)) / n).toFixed(1)} |`,
