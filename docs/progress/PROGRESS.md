@@ -100,3 +100,7 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - Kadai Paneer was added, "jain" was said later, and only "make it 2" revealed that it no longer fitted.
 - The cart now marks such a dish with the reason as soon as the rule arrives. Ordering it was already refused.
+
+## 27 December 2026: long dashes in replies
+
+- The model joined sentences with a long dash. The reply is now cleaned in code, also when it arrives in pieces.

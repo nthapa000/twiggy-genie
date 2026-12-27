@@ -1,3 +1,4 @@
+import { tidy } from '@/core/tidy'
 import { eq } from 'drizzle-orm'
 import { read } from '@/core/read'
 import type { Read } from '@/core/read'
@@ -78,7 +79,8 @@ export const save = (s: Session) =>
     .set({ pending: s.pending, offered: s.offered, asked: s.asked, diet: s.rules.diet, avoid: s.rules.avoid })
     .where(eq(chats.id, s.id))
 
-export function say(s: Session, text: string) {
+export function say(s: Session, said: string) {
+  const text = tidy(said)
   s.spoken += text
   s.emit({ type: 'text', text })
 }
