@@ -35,7 +35,7 @@ export function fail(e: unknown): Response {
 // a page on another site must not act with this person's cookie
 function sameSite(r: Request) {
   const from = r.headers.get('origin')
-  if (from && new URL(from).host !== r.headers.get('host'))
+  if (from && URL.parse(from)?.host !== r.headers.get('host'))
     throw new Oops('WRONG_SITE', 'This call came from another site.', '', {}, 403)
 }
 
