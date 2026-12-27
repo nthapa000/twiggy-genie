@@ -85,6 +85,13 @@ export async function evalToken(db: Db, body: unknown) {
   return { token: await mint(db, u.id, 'mcp', 7) }
 }
 
+// someone trying Genie without an account. The first city in the data, until they change it
+export async function guest(db: Db, body: unknown = {}) {
+  const city = (body as { city?: string } | null)?.city ?? (await menus(db))[0]?.place.city
+  const u = await add(db, parse(profile, { city }), { kind: 'demo' })
+  return { user: u, token: await mint(db, u.id, 'web', 7) }
+}
+
 // the only way to loosen a rule: the person changes their own profile
 export async function update(db: Db, id: string, body: unknown): Promise<User> {
   const [old] = await db.select().from(users).where(eq(users.id, id))
