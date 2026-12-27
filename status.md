@@ -6,7 +6,7 @@ Updated with every pull request. The task details are in `PLAN.md`, the reasons 
 
 | | |
 |---|---|
-| Gate | Planning done. G0 Setup is next |
+| Gate | G0 Setup in progress |
 | Live site | None yet |
 | Proven | One `/mcp` route works with old and new clients, and the full stack builds (`docs/research/proof.md`) |
 | Not seen yet | The dataset. The workspace could not download it |
@@ -15,7 +15,7 @@ Updated with every pull request. The task details are in `PLAN.md`, the reasons 
 
 - [ ] Exact closing time, and whether the walkthrough must finish today too
 - [ ] The dataset zip, attached in the chat
-- [ ] A yes to create the public repo and to push and merge there
+- [x] A yes to create the public repo and to push there (27 December)
 - [ ] Neon database, model keys, Vercel import, domain (PLAN.md section 4)
 
 ## Tasks

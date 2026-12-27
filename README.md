@@ -31,3 +31,5 @@ Written in task E-03, from the working app.
 | When | Tool | Used for | Checked by |
 |---|---|---|---|
 | 27 Dec 2026 | Claude | Research, PLAN.md, ARCHITECTURE.md, diagrams, first look, stack proof | Owner's review pending |
+| 27 Dec 2026 | Claude Code | Writing the code and tests from the plan | Tests, CI, a second Claude session as reviewer |
+| 27 Dec 2026 | Claude Code | Pull request reviews, posted from the owner's account | Each finding is fixed with a test |

@@ -1,5 +1,5 @@
 # Twiggy Genie
-Contest build, one day. Owner: Nishant. The live link must work at all times.
+Contest build. Owner: Nishant. The live link must work at all times.
 
 ## Read first
 - status.md, then the task in PLAN.md and the one section it names. Not the rest.
@@ -31,4 +31,4 @@ Contest build, one day. Owner: Nishant. The live link must work at all times.
 - `/pre-push` before pushing, `/review-pr` with a fresh reviewer before merging.
 - Keep going task by task. Stop only for PLAN.md section 4, for money, and before deleting data or force pushing.
 - Never open, print or commit `.env`. Names only.
-- Behind the clock? Cut by PLAN.md section 16, never the gate G1 rules.
+- Every commit is pushed. Reviews are posted from the owner's own GitHub page, then every finding is fixed.

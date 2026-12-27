@@ -2,7 +2,7 @@
 
 Written 27 December 2026 for India AI Open, Round 2, AI Engineer, Build level. Owner: Nishant Thapa.
 
-> **How to read this file.** Sections 1 to 5 are the story. Sections 6 to 14 are the design, part by part. Section 15 is how Claude works here. Sections 16 to 21 are the work: clock, tasks, scoring map, risks, submission.
+> **How to read this file.** Sections 1 to 5 are the story. Sections 6 to 14 are the design, part by part. Section 15 is how Claude works here. Sections 16 to 21 are the work: order, tasks, scoring map, risks, submission.
 > Before any task, read the section it names and the task itself. Nothing else.
 
 ## 1. The short version
@@ -59,7 +59,7 @@ Work starts with the default. Change any of them before the gate in the last col
 
 ## 4. Only you can do these
 
-Everything else is Claude's work. These block the clock, so they come first.
+Everything else is Claude's work. These block the build, so they come first.
 
 - [ ] **Check the exact closing time** on your dashboard, and whether the walkthrough must also finish today.
 - [ ] **Attach the dataset zip.** The workspace could not reach the download address (refused by its network settings). Every number about the data in this plan is from the brief, not from the file.
@@ -124,7 +124,7 @@ And one place to show it off:
 |---|---|---|---|---|
 | Safe Table with receipts | High | Guardrails, MCP, bonus group orders, evals | Medium, reuses the guard | **Pick** |
 | Arena | High for judges | Guardrails, evals | Low, reuses the evals | **Pick, as support** |
-| Cart card inside Claude and ChatGPT (MCP Apps) | High | MCP | Medium, depends on the client | Stretch, only after G5 |
+| Cart card inside Claude and ChatGPT (MCP Apps) | High | MCP | Medium, depends on the client | Later, after G5 |
 | Fully automatic ordering, no yes | High | Breaks M4 and M5 | Low | No |
 | Calorie and health coach | Medium | None | High, and it is medical advice | No |
 | Price comparison across apps | Medium | None | Needs data we do not have | No |
@@ -473,10 +473,10 @@ Research notes are in [docs/research/market.md](docs/research/market.md). A firs
 
 ## 15. Working with Claude here
 
-Same way of working as the N5 app, cut down to fit one day.
+Same way of working as the N5 app.
 
 - **Files that run the project:** this plan, [CLAUDE.md](CLAUDE.md) (rules), [decision.md](decision.md) (every prompt and choice), [status.md](status.md) (where we are), `docs/progress/PROGRESS.md` (the story with screenshots).
-- **One gate, one branch, one pull request.** Sub-tasks are commits. The N5 app used one pull request per task. Today has room for about seven.
+- **One gate, one branch, one pull request.** Sub-tasks are commits, and every commit is pushed. A big gate may be split into two pull requests.
 - **Tests first** for everything in `core/`, `svc/` and `mcp/`.
 - **`pnpm check` before every push:** types, lint, tests, build.
 - **Review by someone who did not write it.** `/review-pr` runs in a fresh reviewer, the review is posted on the pull request, and fixes go on until a round is clean.
@@ -494,23 +494,21 @@ Same way of working as the N5 app, cut down to fit one day.
 | `/explain <file>` | Walkthrough practice on one file |
 | `/architecture-diagram <what>` | Hand-drawn pictures, brought over from your iitj_chatbot repo |
 
-## 16. The clock
+## 16. Order of work
 
-These are "finished by" times in IST, assuming the contest closes at midnight. Shift them all if your dashboard says something else.
+The owner dropped the time limits on 27 December (decision 10): ship fast, build as many features as possible, tests first. So there is no cut list. There is only an order, and the safest things come first.
 
-| By | Gate | If we are late |
+| Order | Gate | Why here |
 |---|---|---|
-| 15:30 | G0 Setup, live empty page | Use the `vercel.app` link, add the domain later |
-| 16:30 | G1 Rules | Nothing else starts. This gate is not cut |
-| 18:00 | G2 Commerce and MCP live | Cut `include_blocked` and alternatives |
-| 19:30 | G3 Genie | Cut memory, keep the yes gate |
-| 21:00 | G4 Safe Table and bonus | Keep table and Hinglish, cut voice, then weather |
-| 21:45 | G5 Evals and docs, **no new features after this** | Run 25 cases instead of 70 |
-| 22:15 | Submitted | |
-| 23:15 | Walkthrough done | |
+| 1 | G0 Setup | Everything needs a repo, checks and a live link |
+| 2 | G1 Rules | Every later part calls these. Nothing is built on an untested rule |
+| 3 | G2 Commerce and MCP | The hidden tests connect here |
+| 4 | G3 Genie | Uses the finished MCP tools |
+| 5 | G4 Safe Table and bonus | Uses the guard, the cart and the confirmation |
+| 6 | G5 Evals and docs | Measures the real thing |
+| 7 | Later list (L-01, L-02) | Cart card in Claude and ChatGPT, one-click connect |
 
-- **The slow parts are yours, not the typing.** Accounts, DNS, keys and the walkthrough need you. Code is written in minutes, and test runs, builds and reviews take most of the rest.
-- **Study time is protected.** Read `docs/walkthrough.md` between 21:45 and 22:15, before the walkthrough starts.
+- **The contest still has its own closing time.** The live link must work after every merge, so whatever is on `main` can be submitted at any moment.
 
 ## 17. Tasks
 
@@ -574,7 +572,7 @@ These are "finished by" times in IST, assuming the contest closes at midnight. S
 - [ ] **Z-01** Section 21 checklist, then you submit.
 - [ ] **Z-02** You do the walkthrough.
 
-### After G5 only, if there is time
+### After G5
 
 - [ ] **L-01** Cart card inside Claude and ChatGPT (MCP Apps).
 - [ ] **L-02** One-click connect for Claude (OAuth instead of a pasted token).
@@ -606,7 +604,7 @@ Every point on the checklist has an owner task and a proof a judge can see.
 | 5 | **Two copies of the truth** in web and MCP | One service function per action, and the web never writes to tables by itself |
 | 6 | **Campus network blocks the domain** | Both links in the README |
 | 7 | **A stranger runs up the model bill** | Limits per person and address, a daily cap in the environment |
-| 8 | **Too many features, none finished** | The clock in section 16 says what to cut, and the live link works from G0 |
+| 8 | **Too many features, none finished** | Gates merge one by one, and the live link works after every merge |
 | 9 | **You cannot explain the code** | Small files, `docs/walkthrough.md`, `/explain` practice |
 
 ## 20. What we will not build

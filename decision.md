@@ -27,6 +27,12 @@ Prompts are copied as written.
 >
 > * Also create a .md showing how we are different from the others , explaining .claude and diff design aspect, or decision we took, feature we implement , research we did etc etc
 
+**P2, 27 December 2026**
+
+> No need to consider for time --> we will focus on shipping past and implementing as many features as possible --> we are doing test based approach --> and you push each and every commit by by github only and also PR review each by my username only and also fix them
+>
+> so lets start the coding part have all these files in the github repo
+
 ## 2. Decisions
 
 | No. | Decision | Why | From |
@@ -40,6 +46,8 @@ Prompts are copied as written.
 | 7 | The dataset wins over this plan wherever they disagree | We wrote the plan before seeing it | Plan |
 | 8 | AI credit lines stay out of commits. AI use is told in the README | The owner's rule and the contest's rule | N5, brief |
 | 9 | No name, colour or layout that copies Swiggy or Zomato | Twiggy is a made-up brand, and it must stand on its own | Plan |
+| 10 | No time cuts. As many features as possible, tests first | Asked for. Replaces the clock in the first plan | P2 |
+| 11 | Every commit is pushed under the owner's name. Pull requests and reviews are posted from the owner's GitHub page | Asked for. The README's AI usage log says openly that Claude wrote the code and the reviews | P2 |
 
 ## 3. Discussion worth keeping
 
