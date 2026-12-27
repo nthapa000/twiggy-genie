@@ -23,7 +23,13 @@ const secret = z.object({ email: z.string().trim().toLowerCase(), password: z.st
 
 // we know the city, not the street, so the middle of its restaurants stands in
 async function spot(db: Db, city: string) {
-  return mid((await menus(db)).filter((m) => m.place.city === city).map((m) => m.place))
+  const all = (await menus(db)).map((m) => m.place)
+  const here = all.filter((p) => p.city.toLowerCase() === city.toLowerCase())
+  if (!here[0]) {
+    const known = [...new Set(all.map((p) => p.city))].join(', ')
+    throw new Oops('BAD_INPUT', `city: we deliver in ${known}`, 'Fix this field and try again.', {}, 400)
+  }
+  return { city: here[0].city, ...mid(here) }
 }
 
 export async function mint(db: Db, userId: string, kind: 'web' | 'mcp', days: number): Promise<string> {

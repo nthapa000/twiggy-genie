@@ -289,3 +289,21 @@ describe('limits in Hinglish', () => {
     expect(isYes(s)).toBe(false),
   )
 })
+
+describe('other ways of saying "not this"', () => {
+  test.each([
+    'she cannot have cashews',
+    "I can't eat cashews",
+    'he cant have cashew',
+    'do not add cashews',
+    "I don't want any cashews",
+    "my son doesn't eat cashews",
+    'we must not have cashews',
+    'mujhe cashew nahi chahiye',
+  ])('%s', (s) => {
+    const r = read(s)
+    expect(r.avoid).toContain('tree_nut')
+    expect(r.words.join(' ')).not.toMatch(/cashew/)
+  })
+  test('"I can\'t wait" avoids nothing', () => expect(read("I can't wait, get me a dosa").avoid).toEqual([]))
+})
