@@ -176,3 +176,9 @@ Prompts are copied as written.
 - **Weighed:** only words and dishes, or a question card too.
 - **Picked:** a question card too, and streamed words joined before looking for a question.
 - **Why:** both are what the person sees. **Cost:** later runs are not judged quite like the first live one.
+
+### Where reply pieces are joined
+
+- **Weighed:** hold the words on the server until the reply ends, or join them on the screen.
+- **Picked:** on the screen (`ui/join.ts`).
+- **Why:** the words still appear as they are written. **Cost:** other readers of `/api/genie` join them too, as the eval runner does.

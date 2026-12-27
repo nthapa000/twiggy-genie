@@ -62,3 +62,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - Real model on the live site: 48 of 50, no unsafe dish or order, middle reply time 3.3 s.
 - Two faults in the eval runner fixed: the model cost was not priced, and a question card did not count as an answer.
+
+## 27 December 2026: split replies on the screen
+
+- With a real model, each piece of a reply showed on its own line. The pieces now join into one paragraph.
+- The owner found it on the live site. Our browser checks had run with no model, which sends whole sentences.
