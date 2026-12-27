@@ -8,6 +8,7 @@ type Found = Reply & {
   alternatives?: Dish[]
   blocked?: { count: number; because: string[]; why?: string[] }
   tricks_ignored?: number
+  cart_restaurant?: string
 }
 const MAX_PLATES = 6
 const trace = (text: string, ok = true): Event => ({ type: 'trace', text, ok })
@@ -20,10 +21,12 @@ const plate = (d: Dish, place: string): Plate => ({
   eta: d.eta_min,
 })
 
-// one dish from each place first, so the person sees a real choice
+// one order comes from one kitchen: the cart's own, or else two places with a few dishes each
 function plates(r: Found): Plate[] {
   const rows = r.restaurants ?? []
-  const picked = [0, 1, 2].flatMap((i) => rows.flatMap((x) => (x.dishes[i] ? [plate(x.dishes[i], x.name)] : [])))
+  const from = r.cart_restaurant ? rows.filter((x) => x.name === r.cart_restaurant) : rows.slice(0, 2)
+  const most = from.length > 1 ? 3 : MAX_PLATES
+  const picked = from.flatMap((x) => x.dishes.slice(0, most).map((d) => plate(d, x.name)))
   const list = picked.length ? picked : (r.alternatives ?? []).map((d) => plate(d, d.restaurant ?? ''))
   return list.slice(0, MAX_PLATES)
 }

@@ -8,7 +8,7 @@ import { norm } from '@/core/words'
 import type { Db } from '@/db/client'
 import { cartItems, carts, dishes, restaurants } from '@/db/schema'
 import type { User } from './auth'
-import { instead, menus, rulesOf } from './catalog'
+import { cartPlace, instead, menus, rulesOf } from './catalog'
 import { Oops, newId, parse } from './oops'
 
 export type Cart = typeof carts.$inferSelect
@@ -98,7 +98,14 @@ export async function refuse(db: Db, u: User, d: Dish, rules: Rules): Promise<vo
     v.why.map((w) => `${w.text} ${capital(because(w.word, { diet: u.diet, avoid: norm(u.allergens) }))}.`).join(' '),
     'Do not add it. Tell the person why and offer one of the alternatives.',
     {
-      alternatives: instead(all, u, rules, { query: d.name.replace(/\(.*\)/, '').trim() }),
+      alternatives: instead(
+        all,
+        u,
+        rules,
+        { query: d.name.replace(/\(.*\)/, '').trim() },
+        3,
+        (await cartPlace(db, u)) ?? undefined,
+      ),
     },
   )
 }

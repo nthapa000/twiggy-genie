@@ -89,3 +89,9 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - Opening an order and moving to another page showed "This page couldn't load".
 - One effect returned what scrollIntoView gave back, a promise in new Chrome, and React tried to call it.
+
+## 27 December 2026: suggestions that can be ordered together
+
+- Dishes from three kitchens were offered while a cart can take only one, so most taps were refused.
+- With a cart, only its kitchen is suggested. Without one, two places with a few dishes each.
+- A refused dish is now replaced from the same kitchen when it has something safe.
