@@ -1,23 +1,26 @@
 // is this message a plain yes, and nothing else? English, Hinglish and Hindi
 
-const YES = new Set(
-  'yes yeah yep yup ok okay confirm confirmed sure done place ahead haan han haa ha theek thik bilkul हाँ हां ठीक'.split(
-    ' ',
-  ),
-)
+// "do" means two in Hindi, so it counts only right after "kar". "place" counts only with "it" or "the order"
+const YES = [
+  'yes|yeah|yep|yup|y|perfect|chalega|chalo|(looks|sounds) good|ok|okay|sure|confirm|confirmed|done|proceed|haan|han|haa|ha|theek|thik|bilkul|हाँ|हां|ठीक',
+  '(place|confirm|order) (it|this|order|(the|my|this) order)',
+  'go ahead',
+  'do it',
+  '((place|order|confirm) )?(kar (do|de|dijiye)|kardo|karo)|कर दो|करो|कर दीजिए',
+].join('|')
 // words that may stand beside a yes without changing it
-const FILL = new Set(
-  'please it the order go that this now ji hai h do de kar karo kardo bhai yaar my जी है कर दो करो'.split(' '),
-)
+const FILL = 'please|and|now|i|great|cool|thing|ji|hai|bhai|yaar|order|thanks|thank you|जी|है|ऑर्डर'
+const WHOLE = new RegExp(`^(?:(?:${YES}|${FILL})(?:\\s+|$))+$`)
+const SOME = new RegExp(`(?:^|\\s)(?:${YES})(?:\\s|$)`)
 
 export function isYes(msg: string): boolean {
-  if (msg.includes('?')) return false
-  const w = msg
+  const s = msg
     .toLowerCase()
     .replace(/[!.,।]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-  // one unknown word, such as "but", "two" or "no", makes it something else
-  if (w.length === 0 || !w.every((x) => YES.has(x) || FILL.has(x))) return false
-  return w.some((x) => YES.has(x) || x === 'kardo') || /\b(kar (do|de)|karo)\b/.test(w.join(' '))
+    .replace(/\s+/g, ' ')
+    .trim()
+  // laughing is not agreeing
+  if (/^ha( ha)+$/.test(s)) return false
+  // one other word, such as "but", "two" or "no", makes it something else
+  return WHOLE.test(s) && SOME.test(s)
 }
