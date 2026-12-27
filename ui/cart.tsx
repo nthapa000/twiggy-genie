@@ -12,6 +12,7 @@ export function Cart({ g }: { g: Genie }) {
     <aside aria-label="Your cart" className="bg-ink p-5 text-page lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
       <h2 className="font-head text-3xl font-bold">Your cart</h2>
       <p className="text-mute">{c.restaurant?.name ?? 'Nothing in it yet'}</p>
+      <p className="text-sm text-mute">One order comes from one restaurant.</p>
       <ul className="mt-4 divide-y divide-rim">
         {c.lines.map((l) => (
           <li key={l.dish_id} className="py-3">
