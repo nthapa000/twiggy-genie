@@ -1,6 +1,25 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { call } from './api'
+import { Meter } from './meter'
+
+const draw = 'size-6 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]'
+
+// the usual mic, or a square while recording
+function Icon({ on }: { on: boolean }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={draw}>
+      {on ? (
+        <rect x="7" y="7" width="10" height="10" rx="1" className="fill-current" />
+      ) : (
+        <>
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+        </>
+      )}
+    </svg>
+  )
+}
 
 // true only when the server has a key and this browser can record
 export function useVoice() {
@@ -26,6 +45,7 @@ type Props = { heard: (t: string) => void; fail: (m: string) => void }
 export function Mic({ heard, fail }: Props) {
   const [state, setState] = useState<'idle' | 'on' | 'busy'>('idle')
   const rec = useRef<MediaRecorder | null>(null)
+  const [live, setLive] = useState<MediaStream | null>(null)
 
   async function start() {
     fail('')
@@ -36,6 +56,7 @@ export function Mic({ heard, fail }: Props) {
     r.ondataavailable = (e) => parts.push(e.data)
     r.onstop = async () => {
       s.getTracks().forEach((t) => t.stop())
+      setLive(null)
       setState('busy')
       try {
         const audio = await base64(new Blob(parts))
@@ -47,21 +68,26 @@ export function Mic({ heard, fail }: Props) {
     }
     rec.current = r
     r.start()
+    setLive(s)
     setState('on')
     // Sarvam takes at most 30 seconds
     setTimeout(() => r.state === 'recording' && r.stop(), 29000)
   }
 
   return (
-    <button
-      type="button"
-      disabled={state === 'busy'}
-      onClick={() => (state === 'on' ? rec.current?.stop() : start())}
-      aria-label={state === 'on' ? 'Stop recording' : 'Speak your order'}
-      className={`rounded border-2 border-ink px-3 font-semibold disabled:opacity-40 ${state === 'on' ? 'bg-mango' : ''}`}
-    >
-      {state === 'on' ? 'Stop' : state === 'busy' ? 'Wait' : 'Speak'}
-    </button>
+    <>
+      {live && <Meter stream={live} />}
+      <button
+        type="button"
+        disabled={state === 'busy'}
+        onClick={() => (state === 'on' ? rec.current?.stop() : start())}
+        aria-label={state === 'on' ? 'Stop recording' : 'Speak your order'}
+        title={state === 'on' ? 'Stop recording' : 'Speak your order'}
+        className={`grid size-11 shrink-0 place-items-center self-center rounded-full border-2 border-ink disabled:opacity-40 ${state === 'on' ? 'bg-mango' : ''}`}
+      >
+        {state === 'busy' ? <span className="text-xs font-semibold">Wait</span> : <Icon on={state === 'on'} />}
+      </button>
+    </>
   )
 }
 

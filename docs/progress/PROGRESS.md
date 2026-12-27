@@ -131,3 +131,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - A Speak button writes what you said into the box. Hear the reply reads the answer aloud.
 - Both appear only when the server has a Sarvam key.
+
+## 27 December 2026: a clearer mic
+
+- The Speak button is now a mic icon. While recording, bars move with the voice and a timer counts to 30.
+- The cart now says up front that one order comes from one restaurant.
