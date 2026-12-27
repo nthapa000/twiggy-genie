@@ -1,6 +1,6 @@
 # Twiggy Genie: architecture
 
-> Design written 27 December 2026, before the code. Task E-04 checks every line here against the real code before submission. The reasons behind each part are in [PLAN.md](PLAN.md), the full decision log is in [decision.md](decision.md).
+> Design written 27 December 2026, before the code. **Not built:** the Safe Table (group orders), signed receipts and the Arena. Sections that describe them are the plan for later, and the diagrams still show them. The reasons behind each part are in [PLAN.md](PLAN.md), the full decision log is in [decision.md](decision.md).
 
 ## 1. In one minute
 
@@ -8,7 +8,7 @@
 - **One set of rules.** Web, MCP and Genie all pass through the same functions. No path can skip a check.
 - **The model suggests, code decides.** Diet, allergens, money and "yes" are plain TypeScript with tests.
 - **An order needs proof.** `preview_order` saves a fingerprint of the exact order. `place_order` works only if nothing has changed.
-- **The X factor is the Safe Table.** Every friend brings their own rules, code finds the kindest restaurant, and the order gets a signed receipt.
+- **Planned next: the Safe Table.** Friends bring their own rules and code finds a restaurant for all of them. Only its matching function and tests exist today (`core/match.ts`).
 
 ![Big picture: a person uses the Genie web app, any assistant uses the MCP server, and both reach the same services, rules and database](docs/diagrams/full-project/01-big-picture.jpg)
 
@@ -59,7 +59,7 @@ db/                schema, migrations, seed
 | 4 Add | "the paneer" | guard again, set quantity 1 | cart ₹240 |
 | 5 Preview | cart | save fingerprint, 10 minute id | `cnf_...`, ₹240, 28 min |
 | 6 Yes | "haan kar do" | yes words match, gate opens | allowed |
-| 7 Place | the id | five checks in one transaction | order saved, receipt signed |
+| 7 Place | the id | five checks in one transaction | order saved |
 | 8 Track | order id | stage from the clock | PLACED, then ACCEPTED at 60 s |
 
 ## 5. The confirmation id
@@ -84,6 +84,7 @@ returning fingerprint, step;
 
 - **Fail closed.** Missing allergen data counts as unsafe for someone with an allergy.
 - **Evidence only adds danger.** The label, the dish name and the ingredients are joined together. If any one says peanut, it is peanut.
+- **Only an account can order.** A guest can preview, but `place_order` answers `LOGIN_REQUIRED`. The graders' test token can order.
 - **One way only.** Chat and tool inputs can make rules stricter. Making them looser needs the person's own profile page.
 
 ## 7. Genie: ask, act or wait
@@ -97,7 +98,7 @@ returning fingerprint, step;
 
 ![Five layers between a poisoned menu and an order](docs/diagrams/full-project/07-hidden-instructions.jpg)
 
-## 9. The Safe Table
+## 9. The Safe Table (planned, not built)
 
 ![Safe Table: join, match, one plate each, everyone says yes, signed receipt](docs/diagrams/full-project/08-safe-table.jpg)
 
@@ -112,22 +113,18 @@ Money is whole rupees (`int`). Times are `timestamptz`. Ids are random text with
 
 | Table | Columns | Rules |
 |---|---|---|
-| `users` | id, name, email (null for test users), pass_hash, diet, allergens text[], budget, kind (`person`, `eval`, `demo`), created_at | email unique, diet is one of four |
-| `tokens` | hash (key), user_id, kind (`web`, `mcp`), expires_at, revoked_at | the token itself is never stored |
-| `addresses` | id, user_id, label, line, city, lat, lng, is_default | one default per user |
-| `restaurants` | id, name, city, lat, lng, cuisines text[], rating, opens, closes, desc_clean, desc_flag, data_ver | raw description stays in the data folder only |
-| `dishes` | id, restaurant_id, name, price, veg, egg, jain, spice, allergens text[] (null means unknown), prep_min, rating, conflict | index on restaurant_id |
-| `carts` | id, user_id, restaurant_id, party_id, state (`open`, `ordered`), updated_at | one open cart per user, by a partial unique index |
-| `cart_items` | cart_id, dish_id, guest_id, qty | qty 1 to 20, unique per cart, dish and guest |
+| `users` | id, name, email (null for guests and test users), pass_hash, diet, allergens, budget, city, line, lat, lng, kind (`person`, `eval`, `demo`), memory_from, created_at | email unique |
+| `tokens` | hash (key), user_id, kind (`web`, `mcp`), expires_at | the token itself is never stored |
+| `restaurants` | id, name, city, cuisine, lat, lng, rating, hours, is_open, price_band, about, trap | the raw description never reaches a model |
+| `dishes` | id, restaurant_id, name, veg_type, jain_friendly, spice_level, allergens (null means unknown), price, prep_minutes, rating | index on restaurant_id |
+| `carts` | id, user_id, restaurant_id, state (`open`, `ordered`), diet, avoid | one open cart per user, by a partial unique index |
+| `cart_items` | cart_id, dish_id, guest_id, qty | one row per cart, dish and guest |
 | `confirmations` | id, user_id, cart_id, fingerprint, total, step (1 or 2), expires_at, used_at | single use |
-| `orders` | id, user_id, restaurant_id, party_id, confirmation_id, total, eta_min, address jsonb, placed_at, cancelled_at | confirmation_id unique, so one id can never make two orders |
+| `orders` | id, user_id, restaurant_id, confirmation_id, total, eta_min, address, placed_at, cancelled_at | confirmation_id unique, so one id can never make two orders |
 | `order_items` | order_id, dish_id, guest_id, name, price, qty | name and price are copied, so old orders never change |
-| `receipts` | id, order_id, body jsonb, sig, key_id | body has no allergy list, only rule counts and results |
-| `parties` | id, code, host_id, city, state, closes_at | code is random and hard to guess |
-| `party_guests` | id, party_id, name, diet, allergens text[], cap, yes_at, plate_hash | yes is cleared when plate_hash changes |
-| `chats`, `messages` | ids, user_id, role, parts jsonb, tool trace, tokens, cost | feeds the trace strip and the eval cost |
-| `rate_limits` | who, window, count | one row per person per window |
-| `eval_runs` | id, model, commit, totals jsonb, cases jsonb, ran_at | the README table is made from this |
+| `chats` | id, user_id, pending, offered, asked, diet, avoid | what Genie needs between messages |
+| `messages` | id, chat_id, role, text, model, tools, tok_in, tok_out, ms, created_at | feeds the eval cost |
+| `rate_limits` | who, win, n | one row per caller per window |
 
 - **No stage column on `orders`.** The stage is worked out from `placed_at`, so it can never be stale.
 - **Per-user isolation** is a `user_id` in every query of `svc/`, plus tests that try to read another person's rows.
@@ -149,7 +146,7 @@ Money is whole rupees (`int`). Times are `timestamptz`. Ids are random text with
 | Bearer token for MCP, not OAuth | Exactly what the brief asks, works in Inspector and Cursor | Claude Desktop needs a small helper (`mcp-remote`) | After the contest, task L-02 |
 | Postgres for rate limits, not Redis | One less service | One extra write per call | Thousands of calls a second |
 | Lowest guest weighs 0.7 | Nobody is left with plain rice | The group's average favourite can lose | If tables ask for it, make it a slider |
-| Browser speech for voice | Free, no audio stored by us | Best in Chrome, weaker elsewhere, and the browser's maker may process the sound | A hosted speech service |
+| Sarvam for voice, through our server | Better with Indian speech and Hinglish | Each clip costs money and audio leaves our server | A cheaper or on-device model |
 
 ## 13. What can go wrong, and what the person sees
 

@@ -152,3 +152,4 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - Log in is now a button in the header and on the You page.
 - A guest can browse and fill a cart, and see the price and time, but must log in to place. The cart is kept.
 - Profile moved to the right of the header.
+- README explains every feature. ARCHITECTURE.md and DIFFERENT.md now say what is not built.

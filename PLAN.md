@@ -5,6 +5,8 @@ Written 27 December 2026 for India AI Open, Round 2, AI Engineer, Build level. O
 > **How to read this file.** Sections 1 to 5 are the story. Sections 6 to 14 are the design, part by part. Section 15 is how Claude works here. Sections 16 to 21 are the work: order, tasks, scoring map, risks, submission.
 > Before any task, read the section it names and the task itself. Nothing else.
 
+> This is the plan written before the code. The Safe Table, receipts and the Arena are not built. See the README for what is live.
+
 ## 1. The short version
 
 **One Next.js app holds all three pieces: the Commerce API, the MCP server at `/mcp`, and the Genie web app. All three call the same small set of rules in `core/`.**
