@@ -12,4 +12,17 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 | Pictures | [10 diagrams](../diagrams/full-project/README.md) |
 | First look | One laptop screen and one phone screen. A drawing, not the app |
 
+## 27 December 2026: the rules
+
+| Step | What was built |
+|---|---|
+| S-01 | Checks on every pull request: types, lint, tests, build, a scan for keys, a scan for AI credit lines. A lint rule stops `core/` from touching the database, the clock or a model |
+| D-01 | The dataset, read line by line: [dataset.md](../research/dataset.md). 8 poisoned descriptions, 9 closed places, and no biryani kitchen in half the cities |
+| C-01 to C-05 | Allergen words, the guard, money, ETA, stages, the fingerprint, yes words, search, the table match |
+
+- The tests were written and pushed first, all failing, then each rule was added in its own commit.
+- What the tests found: the first search said "not found" for "10 paneer biryanis for the office", and one trap pattern left half a comment behind.
+
+## First look, before the app
+
 <img src="../design/genie-laptop.png" width="760"> <img src="../design/table-phone.png" width="190">
