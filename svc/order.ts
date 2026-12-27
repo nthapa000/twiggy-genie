@@ -65,7 +65,7 @@ export async function preview(db: Db, u: User, now = new Date()) {
     ...present(u, f),
     deliver_to: u.line.endsWith(u.city) ? u.line : `${u.line}, ${u.city}`,
     checks: [
-      `Every dish is ${f.rules.diet}`,
+      f.rules.diet === 'nonveg' ? 'No diet limit on this order' : `Every dish is ${f.rules.diet}`,
       ...f.rules.avoid.map((a) =>
         unsure(f.rules).includes(a)
           ? `Restaurants do not list ${a}, so it is not checked`
