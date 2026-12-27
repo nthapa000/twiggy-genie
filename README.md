@@ -69,7 +69,7 @@ curl -X POST https://genie.nishantthapa.dev/api/eval/token \
 - Only dishes that an open kitchen in your city serves are offered.
 
 ### Small things
-- **Share:** the cart button sends a friend what you are ordering and the site link. It is not a shared cart.
+- **Share my cart:** the button makes a link that opens your dishes, quantities and total. Friends can only look, and nothing about you is in the link.
 - **A food joke** on the home screen, with "Another" for the next one.
 
 ## Safety rules, held in code
@@ -134,7 +134,7 @@ Against the live site, run the `evals` workflow from the GitHub Actions tab. It 
 | Hinglish | Everyday food words |
 | Suggestions by time and weather | Built |
 | Group orders by shared link (Safe Table) | Not built |
-| Share link | A button in the cart shares the site with what you are ordering |
+| Share link | A link that shows your cart, read only |
 | Voice | Built with Sarvam. Press the mic, check the words, press Send |
 | Signed receipts and the Arena | Not built |
 

@@ -153,3 +153,4 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - A guest can browse and fill a cart, and see the price and time, but must log in to place. The cart is kept.
 - Profile moved to the right of the header.
 - README explains every feature. ARCHITECTURE.md and DIFFERENT.md now say what is not built.
+- The share button sends a link to the cart itself, read only, at /cart.
