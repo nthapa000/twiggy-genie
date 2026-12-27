@@ -1,5 +1,6 @@
 import { km, travel } from './eta'
-import { check } from './guard'
+import { check, tighten } from './guard'
+import { read } from './read'
 import type { Dish, Menu, Place, Rules, Spot } from './types'
 import { split } from './words'
 
@@ -24,33 +25,31 @@ export type Found = {
   closed: Place[]
   // what is open in this city, so nobody has to guess
   kinds: string[]
+  // words no menu knows
+  unknown: string[]
+  // the best price and time among safe matches, for when a limit was too tight
+  cheapest: number | null
+  quickest: number | null
 }
 
-// words that say nothing about the dish itself
-const STOP = new Set(
-  split(
-    'a an the some something any food dish meal item for me my us i want need get give order please with and or of in at from to lunch dinner breakfast snack nice good best tasty light veg vegetarian nonveg jain eggetarian spicy hot mild restaurant place kuch khana chahiye office home team family friend people person two three four five six ten',
-  ),
-)
+// other names for a dish or a cuisine
 const SAME: Record<string, string> = {
   sweet: 'dessert',
   mithai: 'dessert',
+  chaat: 'street',
   biriyani: 'biryani',
   briyani: 'biryani',
-  chaat: 'chaat',
+  पनीर: 'paneer',
+  बिरयानी: 'biryani',
+  डोसा: 'dosa',
+  इडली: 'idli',
+  चिकन: 'chicken',
+  मटन: 'mutton',
+  चावल: 'rice',
+  मिठाई: 'dessert',
 }
-
-// "biryani under 300 without nuts" -> the words that name food
-export function terms(q = ''): string[] {
-  const s = q
-    .toLowerCase()
-    .replace(
-      /\b(under|below|within|max|upto|up to|less than)\s*(rs\.?|₹|inr)?\s*\d+\s*(rs|rupees|minutes?|mins?)?/g,
-      ' ',
-    )
-    .replace(/\b(without|no|not)\s+\w+|\w+[- ]free\b/g, ' ')
-  return split(s).filter((w) => !STOP.has(w))
-}
+// the smaller of two limits, when either may be missing
+const low = (a = Infinity, b = Infinity) => Math.min(a, b)
 
 // how much of the wish a dish covers, 0 to 1
 export function fit(want: string[], d: Dish, p: Place): number {
@@ -68,10 +67,19 @@ function byName(want: string[], p: Place): string[] | null {
 
 const score = (d: Dish, eta: number) => (d.rating / 5) * 0.5 + (1 - eta / 75) * 0.3 + (1 - d.price / 700) * 0.2
 
-export function find(menus: Menu[], wish: Wish, rules: Rules, at: Spot, top = 3): Found {
-  const want = terms(wish.query)
+export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3): Found {
+  // limits written in the sentence count as much as the ones given as fields
+  const q = read(wish.query)
+  const want = q.words
+  const rules = tighten(base, q)
+  const max = {
+    price: low(wish.maxPrice, q.maxPrice),
+    eta: low(wish.maxEta, q.maxEta),
+    spice: low(wish.maxSpice, q.maxSpice),
+  }
+  const minSpice = wish.minSpice ?? q.minSpice ?? 0
   const up = menus.filter((m) => m.place.open)
-  const kind = split(wish.cuisine ?? '').filter((w) => !STOP.has(w))
+  const kind = read(wish.cuisine).words
   const named = menus.filter((m) => byName(want, m.place))
   const pool = (named.length > 0 ? named : menus).filter((m) => {
     const c = split(m.place.cuisine)
@@ -79,27 +87,27 @@ export function find(menus: Menu[], wish: Wish, rules: Rules, at: Spot, top = 3)
   })
   const open = pool.filter((m) => m.place.open)
 
-  // every open dish with how well it fits the words
-  // words such as "office" that no menu uses are set aside, but then the match is not exact
+  // words no menu uses are set aside and reported, and then the match is not exact
   const known = new Set(up.flatMap((m) => [...split(m.place.cuisine), ...m.dishes.flatMap((d) => split(d.name))]))
-  const food = (w: string[]) => w.filter((x) => !/^\d+$/.test(x))
-  const some = (w: string[]) => w.filter((x) => known.has(x) || known.has(SAME[x] ?? x))
-  let extra = false
+  const knows = (w: string) => known.has(w) || known.has(SAME[w] ?? w)
+  const unknown = new Set<string>()
+  // every open dish with how well it fits the words
   const rows = open.flatMap((m) => {
-    const all = food(byName(want, m.place) ?? want)
-    const left = some(all)
-    extra ||= left.length < all.length
-    // nothing on any menu is close to these words
+    const all = (byName(want, m.place) ?? want).filter((w) => !/^\d+$/.test(w))
+    all.filter((w) => !knows(w)).forEach((w) => unknown.add(w))
+    const left = all.filter(knows)
     if (all.length > 0 && left.length === 0) return []
     const go = travel(km(at, m.place))
     return m.dishes.map((dish) => ({ place: m.place, dish, eta: dish.prep + go, f: fit(left, dish, m.place) }))
   })
   const best = Math.max(0, ...rows.map((r) => r.f))
-  const loose = best < 1 || extra
+  const loose = best < 1 || unknown.size > 0
   const near = best >= 0.5 ? rows.filter((r) => r.f === best) : []
 
   const words = new Set<string>()
   let count = 0
+  let cheapest: number | null = null
+  let quickest: number | null = null
   const by = new Map<string, Hit>()
   for (const r of near) {
     const v = check(r.dish, rules)
@@ -108,13 +116,10 @@ export function find(menus: Menu[], wish: Wish, rules: Rules, at: Spot, top = 3)
       v.why.forEach((w) => words.add(w.word))
       continue
     }
-    if (r.dish.price > (wish.maxPrice ?? Infinity) || r.eta > (wish.maxEta ?? Infinity)) continue
-    if (
-      r.dish.rating < (wish.minRating ?? 0) ||
-      r.dish.spice < (wish.minSpice ?? 0) ||
-      r.dish.spice > (wish.maxSpice ?? 5)
-    )
-      continue
+    cheapest = low(cheapest ?? undefined, r.dish.price)
+    quickest = low(quickest ?? undefined, r.eta)
+    if (r.dish.price > max.price || r.eta > max.eta || r.dish.spice > max.spice || r.dish.spice < minSpice) continue
+    if (r.dish.rating < (wish.minRating ?? 0)) continue
     const h = by.get(r.place.id) ?? { place: r.place, eta: Infinity, dishes: [], more: 0 }
     h.dishes.push({ dish: r.dish, eta: r.eta })
     h.eta = Math.min(h.eta, r.eta)
@@ -139,5 +144,8 @@ export function find(menus: Menu[], wish: Wish, rules: Rules, at: Spot, top = 3)
     blocked: { count, words: [...words].sort() },
     closed: named.filter((m) => !m.place.open).map((m) => m.place),
     kinds: [...new Set(up.map((m) => m.place.cuisine))].sort(),
+    unknown: [...unknown],
+    cheapest,
+    quickest,
   }
 }
