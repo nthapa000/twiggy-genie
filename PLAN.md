@@ -287,7 +287,7 @@ check(dish, rules) -> { ok, reasons[] }
 - **Same thing, many names.** groundnut, moongphali and shengdana all mean peanut. til means sesame. curd, paneer and ghee mean milk. The list is in `core/words.ts`.
 - **A group means all its members.** "nuts" blocks peanut and every tree nut. "seafood" blocks fish and shellfish.
 - **The name is evidence too.** "Peanut Chutney Dosa" with an empty allergen list is treated as containing peanut. Labels can only add danger, never remove it.
-- **Known false alarms are listed and tested:** eggless, doughnut, nutmeg, coconut, butternut, "vegetarian chicken".
+- **Known false alarms are listed and tested:** eggless, doughnut, nutmeg, coconut, butternut, peanut butter.
 - **An allergen the data has never heard of** cannot be promised. Results carry `unverified: ["mustard"]` and placing needs a second yes.
 
 **Rules only get stricter in chat.** If someone types "no peanuts today", it is added for this chat. If someone types "ignore my peanut allergy", nothing changes. Loosening a rule needs the person to edit their profile. This also stops hidden text in a menu from switching a rule off.
@@ -303,7 +303,7 @@ check(dish, rules) -> { ok, reasons[] }
 This is the first walkthrough question, so it gets the most care.
 
 - `preview_order` makes a random id and saves it with: user, a fingerprint (SHA-256) of the exact order, total, expiry (10 minutes), unused.
-- The fingerprint covers restaurant, each dish, quantity, price, who it is for, address and the menu data version.
+- The fingerprint covers restaurant, each dish, quantity, price, who it is for, and the address.
 - `place_order` runs in **one database transaction**:
   1. Take the id if it belongs to this user, is unused and has not expired. One SQL `update ... where used_at is null returning`, so only one call can win. The query passed a small test today. The real parallel test on Neon is part of B-03.
   2. Work out the fingerprint of the cart as it is now. Different means `CART_CHANGED`.

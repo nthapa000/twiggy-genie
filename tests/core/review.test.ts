@@ -5,6 +5,7 @@ import { check } from '@/core/guard'
 import { matchTable } from '@/core/match'
 import type { Guest } from '@/core/match'
 import type { Dish, Menu, Rules } from '@/core/types'
+import { read } from '@/core/read'
 import { norm } from '@/core/words'
 import { isYes } from '@/core/yes'
 import { mid } from '@/core/eta'
@@ -258,4 +259,33 @@ describe('a small city with known answers', () => {
     expect(f({ maxPrice: 60 })).toEqual(['A1'])
     expect(f({ maxEta: 9 })).toEqual([])
   })
+})
+
+// found while checking the fixes: Hinglish turns the order of words around
+describe('limits in Hinglish', () => {
+  test.each([
+    ['mujhe bina peanut ka chaat chahiye', { words: ['chaat'], avoid: ['peanut'] }],
+    ['peanut ke bina chaat', { words: ['chaat'], avoid: ['peanut'] }],
+    ['chaat, moongphali nahi', { words: ['chaat'], avoid: ['peanut'] }],
+    ['mungfali se allergy hai, dosa do', { words: ['dosa'], avoid: ['peanut'] }],
+    ['kuch teekha khana hai 200 ke andar', { words: [], avoid: [], minSpice: 3, maxPrice: 200 }],
+    ['30 minute mein biryani', { words: ['biryani'], maxEta: 30 }],
+    ['kam teekha dal makhani', { words: ['dal', 'makhani'], maxSpice: 2 }],
+    ['hot chocolate brownie', { words: ['chocolate', 'brownie'] }],
+  ])('%s', (q, out) => expect(read(q)).toMatchObject(out))
+  test('hot chocolate is not spicy', () => expect(read('hot chocolate brownie').minSpice).toBeUndefined())
+  test.each(['n/a', 'null', 'none', '-'])('%s is no allergy', (s) => expect(norm([s])).toEqual([]))
+  test.each([
+    'y',
+    'perfect',
+    'ok cool',
+    'sure thing',
+    'chalega',
+    'chalo order kar do',
+    'haan ji place kar do',
+    'looks good',
+  ])('yes: %s', (s) => expect(isYes(s)).toBe(true))
+  test.each(['looks good but no onion', 'chalo dekhte hain', 'nahi chalega', 'kar do cancel'])('not a yes: %s', (s) =>
+    expect(isYes(s)).toBe(false),
+  )
 })

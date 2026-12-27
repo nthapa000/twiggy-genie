@@ -66,7 +66,7 @@ db/                schema, migrations, seed
 
 ![Four checks inside one database transaction, each with its own way to stop](docs/diagrams/full-project/04-confirmation.jpg)
 
-- **What the fingerprint covers:** restaurant, dishes, quantities, prices, whose plate, address, menu data version.
+- **What the fingerprint covers:** restaurant, dishes, quantities, prices, whose plate, address.
 - **Single use** comes from one SQL statement, not from an if:
 
 ```sql
