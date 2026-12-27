@@ -8,6 +8,7 @@ import { Header } from './shell'
 import { useCities } from './use-cities'
 import { useGenie } from './use-genie'
 import { Ideas } from './ideas'
+import { Hear, Mic, useVoice } from './mic'
 
 const TRY = ['Spicy paneer under 300', 'Dinner in 30 minutes', 'I am Jain, what can I eat?', 'Kuch teekha khilao']
 
@@ -15,6 +16,8 @@ export function Genie() {
   const g = useGenie()
   const [text, setText] = useState('')
   const cities = useCities()
+  const voice = useVoice()
+  const [note, setNote] = useState('')
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -22,6 +25,8 @@ export function Genie() {
   }, [g.turns])
 
   const asking = g.turns.at(-1)?.events.some((e) => e.type === 'preview')
+
+  const reply = (g.turns.at(-1)?.events ?? []).flatMap((e) => (e.type === 'text' ? [e.text] : [])).join('')
 
   function go(t: string) {
     if (!t.trim() || g.busy) return
@@ -63,6 +68,12 @@ export function Genie() {
           ) : (
             <Feed turns={g.turns} g={g} />
           )}
+          {voice && reply && !g.busy && <Hear text={reply} fail={setNote} />}
+          {note && (
+            <p role="alert" className="mt-2 border-l-4 border-chilli pl-3">
+              {note}
+            </p>
+          )}
           <p role="status" className="mt-4 text-soft">
             {g.busy ? 'Looking through the menus…' : ''}
           </p>
@@ -94,6 +105,7 @@ export function Genie() {
             placeholder="What would you like to eat?"
             className="min-w-0 flex-1 bg-transparent text-lg"
           />
+          {voice && <Mic heard={setText} fail={setNote} />}
           <button
             type="submit"
             disabled={g.busy || !text.trim()}
