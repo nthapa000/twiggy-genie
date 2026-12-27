@@ -20,7 +20,22 @@ describe('a place asked for by name', () => {
     const u = await person()
     const r = await search(db, u, { query: 'prawn biryani dosa junction 97' })
     expect(r.restaurants).toEqual([])
-    expect(r.message).toContain('Dosa Junction 97 is open but has no')
+    expect(r.message).toBe('Dosa Junction 97 is open but has no "prawn biryani".')
     expect(r.alternatives.every((d) => d.restaurant)).toBe(true)
+  })
+  test('a quantity is not read as a branch number', async () => {
+    const u = await person()
+    const r = await search(db, u, { query: '2 kadai paneer dosa junction', cuisine: 'South Indian' })
+    expect(r.restaurants.map((x) => x.name)).toContain('Dosa Junction 97')
+  })
+  test('dish words that look like a name do not hide other places', async () => {
+    const u = await person({ city: 'Mumbai' })
+    const r = await search(db, u, { query: 'masala dosa cafe' })
+    expect(r.restaurants.length).toBeGreaterThan(0)
+  })
+  test('an open branch is not reported as closed', async () => {
+    const u = await person({ city: 'Delhi' })
+    const r = await search(db, u, { query: 'sweet kitchen biryani' })
+    expect(r.message).not.toContain('is closed')
   })
 })

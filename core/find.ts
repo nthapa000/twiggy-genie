@@ -25,6 +25,7 @@ export type Found = {
   closed: Place[]
   // open places the person asked for by name
   named: Place[]
+  wanted: string
   // what is open in this city, so nobody has to guess
   kinds: string[]
   // words no menu knows
@@ -66,16 +67,20 @@ export function fit(want: string[], d: Dish, p: Place): number {
 function byName(want: string[], p: Place): string[] | null {
   const n = split(p.name)
   if (n.every((w) => want.includes(w))) return want.filter((w) => !n.includes(w))
-  // with no number given, the name without its number is enough
-  const base = n.filter((w) => !/^\d+$/.test(w))
-  const bare = !want.some((w) => /^\d+$/.test(w))
-  if (bare && base.length > 1 && base.every((w) => want.includes(w))) return want.filter((w) => !base.includes(w))
   return want.length > 1 && want.every((w) => n.includes(w)) ? [] : null
+}
+
+// the name without its number, its words side by side. A looser guess, dropped if it finds nothing
+function nearName(want: string[], p: Place): string[] | null {
+  const base = split(p.name).filter((w) => !/^\d+$/.test(w))
+  const at = base.map((w) => want.indexOf(w))
+  if (base.length < 2 || at.includes(-1) || Math.max(...at) - Math.min(...at) !== base.length - 1) return null
+  return want.filter((w) => !base.includes(w))
 }
 
 const score = (d: Dish, eta: number) => (d.rating / 5) * 0.5 + (1 - eta / 75) * 0.3 + (1 - d.price / 700) * 0.2
 
-export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3): Found {
+function look(menus: Menu[], wish: Wish, base: Rules, at: Spot, top: number, loosely: boolean) {
   // limits written in the sentence count as much as the ones given as fields
   const q = read(wish.query)
   const want = q.words.map((w) => SHORT[w] ?? w)
@@ -88,7 +93,10 @@ export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3):
   const minSpice = wish.minSpice ?? q.minSpice ?? 0
   const up = menus.filter((m) => m.place.open)
   const kind = read(wish.cuisine).words
-  const named = menus.filter((m) => byName(want, m.place))
+  const exact = menus.filter((m) => byName(want, m.place))
+  const soft = loosely && exact.length === 0
+  const nameIn = soft ? nearName : byName
+  const named = soft ? menus.filter((m) => nearName(want, m.place)) : exact
   // a named place wins over a cuisine, which a model often guesses from the name
   const pool =
     named.length > 0 ? named : menus.filter((m) => kind.every((w) => split(m.place.cuisine).includes(SAME[w] ?? w)))
@@ -100,7 +108,7 @@ export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3):
   const unknown = new Set<string>()
   // every open dish with how well it fits the words
   const rows = open.flatMap((m) => {
-    const all = (byName(want, m.place) ?? want).filter((w) => !/^\d+$/.test(w))
+    const all = (nameIn(want, m.place) ?? want).filter((w) => !/^\d+$/.test(w))
     all.filter((w) => !knows(w)).forEach((w) => unknown.add(w))
     const left = all.filter(knows)
     if (all.length > 0 && left.length === 0) return []
@@ -140,7 +148,9 @@ export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3):
   const lead = (h: Hit) => (h.dishes[0] ? rank(h.dishes[0]) : 0) + h.place.rating / 10
   hits.sort((a, b) => lead(b) - lead(a))
 
-  return {
+  // what was asked of the named place, without its name
+  const rest = named[0] ? (nameIn(want, named[0].place) ?? []) : []
+  const found: Found = {
     hits,
     loose: loose && near.length > 0,
     seen: {
@@ -151,9 +161,18 @@ export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3):
     blocked: { count, words: [...words].sort() },
     closed: named.filter((m) => !m.place.open).map((m) => m.place),
     named: named.filter((m) => m.place.open).map((m) => m.place),
+    wanted: rest.filter((w) => !/^\d+$/.test(w)).join(' '),
     kinds: [...new Set(up.map((m) => m.place.cuisine))].sort(),
     unknown: [...unknown],
     cheapest,
     quickest,
   }
+  return { found, guessed: soft && named.length > 0 }
+}
+
+export function find(menus: Menu[], wish: Wish, base: Rules, at: Spot, top = 3): Found {
+  const { found: f, guessed } = look(menus, wish, base, at, top, true)
+  const empty = f.hits.length === 0 && f.blocked.count === 0 && f.cheapest === null
+  const shut = f.closed.length > 0 && f.named.length === 0
+  return guessed && empty && !shut ? look(menus, wish, base, at, top, false).found : f
 }

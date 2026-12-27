@@ -122,13 +122,14 @@ export async function search(db: Db, u: User, body: unknown) {
   } else if (none && f.blocked.count > 0) {
     message = `${f.blocked.count} dishes match "${what}", but none is safe for this person (${f.blocked.words.join(', ').replaceAll('_', ' ')}).`
     next = 'Say why, do not offer the unsafe dish, and offer the alternatives.'
+  } else if (none && f.named.length > 0) {
+    const names = f.named.map((p) => p.name).join(', ')
+    const verb = f.named.length > 1 ? 'are open but have' : 'is open but has'
+    message = `${names} ${verb} no "${f.wanted || what}".`
+    next = 'Say it is open and does not have that. Offer the alternatives and name their restaurants.'
   } else if (none && f.closed.length > 0) {
     message = `${f.closed.map((p) => p.name).join(', ')} is closed now.`
     next = 'Say it is closed and offer the alternatives.'
-  } else if (none && f.named.length > 0) {
-    const names = f.named.map((p) => p.name).join(', ')
-    message = `${names} ${f.named.length > 1 ? 'are' : 'is'} open but has no "${what}".`
-    next = 'Say it is open and does not have that. Offer the alternatives and name their restaurants.'
   } else if (none) {
     message = `No open kitchen in ${u.city} has ${what}.`
     next = `Say so honestly. Open here: ${f.kinds.join(', ')}. Offer the alternatives.`
