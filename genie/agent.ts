@@ -71,6 +71,9 @@ export async function run(
         }
       }
       s.asked = asked
+      // tools alone can end a turn, and the person must still hear something
+      if (!asked && s.spoken.length === before.spoken)
+        say(s, 'That step is done. Tell me which dish you would like, or what to change.')
       return spent
     } catch (e) {
       console.warn(`model ${name} failed:`, e instanceof Error ? e.message : e)

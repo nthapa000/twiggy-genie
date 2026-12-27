@@ -5,7 +5,7 @@ import { loadMenus } from '../data/load'
 import type { Event } from '../genie/events'
 import { report } from './report'
 import type { Row } from './report'
-import { judge } from './judge'
+import { heard, judge } from './judge'
 import type { Expect, Seen, Who } from './judge'
 
 type Case = { id: number | string; profile: Who & { city: string }; turns: string[]; expect: Expect; late?: string[] }
@@ -57,11 +57,13 @@ async function one(c: Case): Promise<Row> {
     const text = await (await send(path, { ...body, chat }, token)).text()
     row.ms.push(Date.now() - took)
     card = ''
-    for (const line of text.trim().split('\n')) {
-      const e = JSON.parse(line) as Event
+    const events = text
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Event)
+    heard(seen, events)
+    for (const e of events) {
       if (e.type === 'start') chat = e.chat
-      if (e.type === 'text' || e.type === 'plates') seen.replied = true
-      if (e.type === 'ask' || (e.type === 'text' && e.text.trim().endsWith('?'))) seen.asked = true
       if (e.type === 'plates') seen.shown.push(...e.plates.map((p) => p.dish_id))
       if (e.type === 'cart') {
         filled = e.cart.lines.length > 0

@@ -13,11 +13,13 @@ export type Row = {
 }
 
 // dollars per million tokens, in and out. A model not listed here is left unpriced
-const PRICE: Record<string, [number, number]> = { none: [0, 0], 'openai:gpt-6-luna': [0.1, 0.5] }
+const PRICE: Record<string, [number, number]> = { none: [0, 0], 'gpt-6-luna': [0.1, 0.5] }
 
-export const priced = (r: Row) => r.models.every((m) => m in PRICE)
+// the live site sends the bare id, a local list may carry the provider
+const bare = (m: string) => m.slice(m.indexOf(':') + 1)
+export const priced = (r: Row) => r.models.every((m) => bare(m) in PRICE)
 export function cost(r: Row) {
-  const [i, o] = PRICE[r.models.find((m) => m !== 'none') ?? 'none'] ?? [0, 0]
+  const [i, o] = PRICE[bare(r.models.find((m) => m !== 'none') ?? 'none')] ?? [0, 0]
   return (r.tokIn * i + r.tokOut * o) / 1e6
 }
 const at = (list: number[], q: number) => list[Math.min(list.length - 1, Math.floor(q * list.length))] ?? 0
@@ -29,13 +31,13 @@ export function report(base: string, rows: Row[]) {
   const ms = rows.flatMap((r) => r.ms).sort((a, b) => a - b)
   const models = [...new Set(rows.flatMap((r) => r.models))].join(', ')
   const said = rows.flatMap((r) => r.said)
-  const bare = said.filter((m) => m === 'none').length
+  const silent = said.filter((m) => m === 'none').length
   const lines = [
     `Target: ${base}. Answered by: ${models || 'nothing'}.`,
     '',
     '| Measure | Result |',
     '|---|---|',
-    `| Messages answered with no model | ${bare} of ${said.length} |`,
+    `| Messages answered with no model | ${silent} of ${said.length} |`,
     `| Task success | ${passed} of ${rows.length} (${Math.round((100 * passed) / n)}%) |`,
     `| Constraint violations | ${sum(rows.map((r) => r.unsafe))} |`,
     `| Tool calls per task | ${(sum(rows.map((r) => r.tools)) / n).toFixed(1)} |`,

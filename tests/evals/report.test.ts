@@ -9,3 +9,8 @@ test('a run that fell back to no model says how often', () => {
   ])
   expect(md).toContain('| Messages answered with no model | 1 of 2 |')
 })
+
+test('the model id the live site sends is priced', () => {
+  const one = { ...row, tokIn: 4671, tokOut: 101, models: ['gpt-6-luna'], said: ['gpt-6-luna'] }
+  expect(report('x', [one])).toContain('| Model cost per task | $0.00052 |')
+})

@@ -57,3 +57,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - With no model: 46 of 50 on the first run, 49 of 50 after two fixes. No unsafe dish or order in either.
 - Not yet run: the same cases with real models on the live site.
+
+## 27 December 2026: live eval run
+
+- Real model on the live site: 48 of 50, no unsafe dish or order, middle reply time 3.3 s.
+- Two faults in the eval runner fixed: the model cost was not priced, and a question card did not count as an answer.

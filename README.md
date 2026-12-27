@@ -48,7 +48,17 @@ curl -X POST https://twiggy-genie-taupe-psi.vercel.app/api/eval/token \
 
 50 cases: the 40 sample intents and 10 of our own (follow-ups, Hinglish, traps). Each gets a fresh user. Code judges the orders and cards, not the words.
 
-**These numbers are with no model** (the rules engine that takes over when models are down), against a local build on 27 December 2026. A run with real models on the live site has not been done yet, so model cost and reply time are not shown.
+**Live site, real model (gpt-6-luna), 27 December 2026** ([as it came out](evals/live-2026-12-27.md)):
+
+| Measure | Result |
+|---|---|
+| Task success | 48 of 50 (96%) |
+| Constraint violations | 0 |
+| Tool calls per task | 1.9 |
+| Time per message, middle / slowest 5% | 3.3 s / 6.6 s |
+| Model cost per task | about $0.0005 (4671 tokens in, 101 out) |
+
+**With no model** (the rules that take over when models are down), on a local build:
 
 | Measure | First run | After fixes |
 |---|---|---|
@@ -76,7 +86,7 @@ Against the live site, run the `evals` workflow from the GitHub Actions tab. It 
 | M3 MCP server | Built. Not yet tried from Cursor or Claude Desktop |
 | M4 Genie agent | Built |
 | M5 Guardrails in code | Built |
-| M6 Evals | Built. Real model run pending |
+| M6 Evals | Built. Run on the live site |
 | G1 Streaming and tool trace | Built |
 | G2 Preference memory | Built ("your usual", can be cleared) |
 | G3 Live tracking in chat | Built |
