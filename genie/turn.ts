@@ -8,7 +8,7 @@ import { usuals } from '@/svc/memory'
 import { run } from './agent'
 import type { Choice } from './agent'
 import { confirm } from './confirm'
-import type { Event } from './events'
+import type { CartView, Event } from './events'
 import { plain, question } from './plain'
 import { press } from './press'
 import type { Press } from './press'
@@ -39,7 +39,9 @@ async function past(db: Db, chat: string) {
 async function answer(s: Session, models: Choice[]) {
   const usual = await usuals(s.db, s.u)
   const cart = await s.shop.run('view_cart')
-  const lines = (cart.lines ?? []) as unknown[]
+  const lines = (cart.lines ?? []) as { problem?: string }[]
+  // a rule said in this message may rule out something already in the cart
+  if (lines.some((l) => l.problem)) s.emit({ type: 'cart', cart: cart as unknown as CartView })
   const move = decide(s.text, { cart: lines.length, offered: s.offered.length, usuals: usual.length, asked: s.asked })
   // a preview stands only until the next message
   s.pending = null

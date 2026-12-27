@@ -18,6 +18,11 @@ export function Cart({ g }: { g: Genie }) {
             <p className="flex items-center gap-2 font-semibold">
               <Mark /> <span className="flex-1">{l.name}</span> <span>{rupees(l.line_total)}</span>
             </p>
+            {l.problem && (
+              <p role="alert" className="mt-1 text-sm font-semibold">
+                {l.problem} Take it out to order.
+              </p>
+            )}
             <div className="mt-2 flex items-center gap-3">
               <button
                 type="button"

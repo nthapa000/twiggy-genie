@@ -106,6 +106,7 @@ const cart = {
         quantity: z.number(),
         line_total: z.number(),
         spice: z.number(),
+        problem: z.string().optional().describe('this dish now breaks a rule, so take it out'),
       }),
     )
     .optional(),
