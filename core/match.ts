@@ -1,6 +1,8 @@
 import { cartEta, km } from './eta'
-import { fit, terms } from './find'
-import { check } from './guard'
+import { fit } from './find'
+import { check, tighten } from './guard'
+import { read } from './read'
+import type { Read } from './read'
 import type { Dish, Menu, Place, Rules, Spot } from './types'
 
 export type Guest = Rules & { id: string; cap: number | null; wish: string }
@@ -13,17 +15,26 @@ const LOW = 0.7
 export const rate = (t: number[]) =>
   t.length ? LOW * Math.min(...t) + (1 - LOW) * (t.reduce((a, b) => a + b, 0) / t.length) : 0
 
-const inCap = (d: Dish, g: Guest) => g.cap === null || d.price <= g.cap
+// a guest with their wish already read. Limits inside the wish count as rules
+type Eater = Guest & { want: Read }
+function sit(g: Guest): Eater {
+  const want = read(g.wish)
+  const cap = Math.min(g.cap ?? Infinity, want.maxPrice ?? Infinity)
+  return { ...g, ...tighten(g, want), cap: cap === Infinity ? null : cap, want }
+}
+
+const inCap = (d: Dish, g: Eater) => g.cap === null || d.price <= g.cap
 
 // how much this person would enjoy the dish, 0 to 1
-function taste(d: Dish, p: Place, g: Guest): number {
-  const w = terms(g.wish)
-  const crave = w.length ? fit(w, d, p) : 0.5
+function taste(d: Dish, p: Place, g: Eater): number {
+  const { words, minSpice = 0, maxSpice = 5 } = g.want
+  const heat = d.spice >= minSpice && d.spice <= maxSpice ? 1 : 0.5
+  const crave = heat * (words.length ? fit(words, d, p) : 0.5)
   return 0.5 * crave + 0.3 * (d.rating / 5) + 0.2 * (1 - d.price / (g.cap ?? 710))
 }
 
 // which one rule, if dropped, would have let them eat here
-function reason(m: Menu, g: Guest): Drop['code'] {
+function reason(m: Menu, g: Eater): Drop['code'] {
   if (m.dishes.some((d) => check(d, g).ok)) return 'cap'
   if (m.dishes.some((d) => check(d, { ...g, diet: 'nonveg' }).ok && inCap(d, g))) return 'diet'
   if (m.dishes.some((d) => check(d, { ...g, avoid: [] }).ok && inCap(d, g))) return 'allergen'
@@ -39,6 +50,7 @@ export function matchTable(
   const best: Table[] = []
   const dropped: Drop[] = []
   if (guests.length === 0) return { best, dropped, hardest: null }
+  const eaters = guests.map(sit)
   const room = new Map(guests.map((g) => [g.id, 0]))
   for (const m of menus) {
     if (!m.place.open) {
@@ -46,8 +58,8 @@ export function matchTable(
       continue
     }
     const plates: Plate[] = []
-    let out: Guest | null = null
-    for (const g of guests) {
+    let out: Eater | null = null
+    for (const g of eaters) {
       const ok = m.dishes.filter((d) => check(d, g).ok && inCap(d, g))
       room.set(g.id, (room.get(g.id) ?? 0) + ok.length)
       const top = ok

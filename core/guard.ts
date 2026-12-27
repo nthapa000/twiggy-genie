@@ -15,9 +15,8 @@ const DIET_NAME: Record<Diet, string> = {
 
 // labels and the name are both evidence. Evidence can only add danger
 function facts(d: Dish) {
-  const h = hints(d.name)
-  const has = new Set([...(d.allergens ?? []), ...h])
-  return { has, meat: d.veg === 'nonveg' || MEAT.some((m) => h.has(m)), egg: d.veg === 'egg' || has.has('egg') }
+  const has = new Set([...(d.allergens ?? []), ...hints(d.name)])
+  return { has, meat: d.veg === 'nonveg' || MEAT.some((m) => has.has(m)), egg: d.veg === 'egg' || has.has('egg') }
 }
 
 function fitsDiet(diet: Diet, d: Dish, f: { meat: boolean; egg: boolean }) {
@@ -36,7 +35,7 @@ export function check(d: Dish, r: Rules): Verdict {
     if (f.has.has(a)) why.push({ code: 'ALLERGEN_BLOCK', word: a, text: `${d.name} contains ${a.replace('_', ' ')}.` })
   }
   // nobody told us what is inside, so we cannot say it is safe
-  if (d.allergens === null && r.avoid.length > 0 && why.length === 0) {
+  if (!d.allergens && r.avoid.length > 0 && why.length === 0) {
     why.push({
       code: 'UNKNOWN_ALLERGENS',
       word: 'unknown',
