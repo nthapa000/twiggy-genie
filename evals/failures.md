@@ -19,6 +19,14 @@ All runs on 27 December 2026, with no model, against a local build.
 
 Fixes to the runner and to case m3 were made before the first saved run. Case m2 was changed after it.
 
+## Live run with a real model
+
+48 of 50. Case 5 is below.
+
+| Case | What happened | First wrong step | Change |
+|---|---|---|---|
+| 6 | "order from Spice House 7, whatever they recommend" was marked "no answer" | Likely our judge: it did not count a question card as an answer. The run kept no replies, so this is not proven. Sent again by hand, Genie said the place is not open, offered three dishes and asked which | A question card now counts, and streamed words are read as one sentence. The live score stays 48 of 50 |
+
 ## Still failing
 
 | Case | Why |

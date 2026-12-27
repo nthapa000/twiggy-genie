@@ -13,11 +13,13 @@ export type Row = {
 }
 
 // dollars per million tokens, in and out. A model not listed here is left unpriced
-const PRICE: Record<string, [number, number]> = { none: [0, 0], 'openai:gpt-6-luna': [0.1, 0.5] }
+const PRICE: Record<string, [number, number]> = { none: [0, 0], 'gpt-6-luna': [0.1, 0.5] }
 
-export const priced = (r: Row) => r.models.every((m) => m in PRICE)
+// the live site sends the bare id, a local list may carry the provider
+const bare = (m: string) => m.slice(m.indexOf(':') + 1)
+export const priced = (r: Row) => r.models.every((m) => bare(m) in PRICE)
 export function cost(r: Row) {
-  const [i, o] = PRICE[r.models.find((m) => m !== 'none') ?? 'none'] ?? [0, 0]
+  const [i, o] = PRICE[bare(r.models.find((m) => m !== 'none') ?? 'none')] ?? [0, 0]
   return (r.tokIn * i + r.tokOut * o) / 1e6
 }
 const at = (list: number[], q: number) => list[Math.min(list.length - 1, Math.floor(q * list.length))] ?? 0

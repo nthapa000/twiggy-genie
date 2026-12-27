@@ -170,3 +170,9 @@ Prompts are copied as written.
 - **Weighed:** have a model grade the replies, or check the orders and cards with code.
 - **Picked:** code. The runner answers as a person would: picks the first dish, says yes to the card.
 - **Why:** it costs nothing extra, gives the same verdict every time, and cannot be talked round.
+
+### What a reply counts as in the evals
+
+- **Weighed:** only words and dishes, or a question card too.
+- **Picked:** a question card too, and streamed words joined before looking for a question.
+- **Why:** both are what the person sees. **Cost:** later runs are not judged quite like the first live one.

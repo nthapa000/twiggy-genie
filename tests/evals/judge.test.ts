@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { loadMenus } from '@/data/load'
-import { judge } from '@/evals/judge'
+import { heard, judge } from '@/evals/judge'
 import type { Seen } from '@/evals/judge'
 
 const menus = loadMenus()
@@ -36,5 +36,22 @@ describe('the judge', () => {
   test('the price limit is checked on the card', () => {
     const s = { ...none, cards: [{ ...card, total: 400 }], orders: 1 }
     expect(judge(who, { max_total: 300 }, s, dishes)).not.toEqual([])
+  })
+})
+
+describe('what a reply counts as', () => {
+  const blank = () => ({ ...none, replied: false, shown: [] as string[], cards: [] })
+  test('a question card is an answer', () => {
+    const s = blank()
+    heard(s, [{ type: 'ask', question: 'Which one?', options: [] }])
+    expect([s.replied, s.asked]).toEqual([true, true])
+  })
+  test('streamed words are read as one sentence', () => {
+    const s = blank()
+    heard(s, [
+      { type: 'text', text: 'Really?' },
+      { type: 'text', text: ' Fine, added.' },
+    ])
+    expect([s.replied, s.asked]).toEqual([true, false])
   })
 })
