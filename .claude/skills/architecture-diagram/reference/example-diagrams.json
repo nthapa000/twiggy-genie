@@ -1,0 +1,172 @@
+{
+  "set": "Test: answer flow",
+  "diagrams": [
+    {
+      "file": "01-answer-flow",
+      "title": "How one question becomes an answer",
+      "subtitle": "From the student's message to a checked answer with sources",
+      "nodes": [
+        {
+          "id": "student",
+          "label": "Student",
+          "kind": "user",
+          "row": 0,
+          "col": 0
+        },
+        {
+          "id": "web",
+          "label": "Web app",
+          "sub": "React PWA on Vercel",
+          "kind": "service",
+          "row": 0,
+          "col": 1
+        },
+        {
+          "id": "api",
+          "label": "Chat API",
+          "sub": "FastAPI, streams the answer",
+          "kind": "service",
+          "row": 0,
+          "col": 2
+        },
+        {
+          "id": "cache",
+          "label": "Seen this question before?",
+          "kind": "decision",
+          "row": 0,
+          "col": 3
+        },
+        {
+          "id": "understand",
+          "label": "Understand the question",
+          "sub": "rewrite, intent, cohort",
+          "kind": "ai",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "retrieve",
+          "label": "Hybrid search",
+          "sub": "keywords + meaning, cohort filter",
+          "kind": "service",
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": "qdrant",
+          "label": "Qdrant",
+          "sub": "chunks of official PDFs",
+          "kind": "store",
+          "row": 1,
+          "col": 4
+        },
+        {
+          "id": "rerank",
+          "label": "Rerank 30 to 6",
+          "kind": "ai",
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": "generate",
+          "label": "Write the answer",
+          "sub": "cites passages only",
+          "kind": "ai",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "verify",
+          "label": "Numbers match sources?",
+          "kind": "decision",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "admin",
+          "label": "Admin console",
+          "kind": "service",
+          "row": 3,
+          "col": 4,
+          "planned": true
+        },
+        {
+          "id": "note1",
+          "label": "If a check fails, the student sees 'could not verify' plus the sources.",
+          "kind": "note",
+          "row": 3,
+          "col": 1,
+          "w": 2
+        }
+      ],
+      "groups": [
+        {
+          "label": "Answer pipeline (backend)",
+          "members": [
+            "understand",
+            "retrieve",
+            "rerank",
+            "generate",
+            "verify"
+          ],
+          "color": "blue"
+        }
+      ],
+      "edges": [
+        {
+          "from": "student",
+          "to": "web",
+          "label": "asks"
+        },
+        {
+          "from": "web",
+          "to": "api",
+          "label": "message + cohort"
+        },
+        {
+          "from": "api",
+          "to": "cache"
+        },
+        {
+          "from": "cache",
+          "to": "understand",
+          "label": "no"
+        },
+        {
+          "from": "understand",
+          "to": "retrieve"
+        },
+        {
+          "from": "retrieve",
+          "to": "qdrant",
+          "label": "top 30",
+          "both": true
+        },
+        {
+          "from": "retrieve",
+          "to": "rerank"
+        },
+        {
+          "from": "rerank",
+          "to": "generate",
+          "label": "best 6"
+        },
+        {
+          "from": "generate",
+          "to": "verify"
+        },
+        {
+          "from": "verify",
+          "to": "web",
+          "label": "yes: stream answer"
+        },
+        {
+          "from": "admin",
+          "to": "qdrant",
+          "dashed": true,
+          "label": "later"
+        }
+      ]
+    }
+  ]
+}

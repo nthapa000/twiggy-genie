@@ -1,0 +1,18 @@
+{
+  "name": "twiggy-genie-architecture-diagram",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Render diagrams.json specs into Excalidraw files and hand-drawn JPG images",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "jpeg-js": "0.4.4",
+    "roughjs": "4.6.6"
+  }
+}
