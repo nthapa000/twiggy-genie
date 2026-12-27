@@ -201,7 +201,14 @@ describe('search and menu', () => {
   test('a limit that is too tight is explained with the real numbers', async () => {
     const r = await search(db, await person({ city: 'Hyderabad' }), { query: 'biryani under 180' })
     expect(r.restaurants).toEqual([])
-    expect(r.message).toMatch(/cheapest is 184 rupees/)
+    const cheap = Math.min(
+      ...all
+        .filter((m) => m.place.city === 'Hyderabad' && m.place.open)
+        .flatMap((m) => m.dishes)
+        .filter((d) => d.name.includes('Biryani'))
+        .map((d) => d.price),
+    )
+    expect(r.message).toContain(`The cheapest is ${cheap} rupees`)
   })
   test('no Chinese kitchen in Hyderabad is said plainly', async () => {
     const r = await search(db, await person({ city: 'Hyderabad' }), { query: 'chinese food' })

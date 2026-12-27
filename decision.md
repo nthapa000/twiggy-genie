@@ -128,3 +128,21 @@ Prompts are copied as written.
 - **Weighed:** return nothing, or return the nearest dishes as if they matched.
 - **Picked:** return the nearest, marked `loose`, plus the cuisines that are open in the city.
 - **Why:** half the cities have no biryani. The person must hear that first, then get a real choice.
+
+### Cart rules said in chat
+
+- **Weighed:** apply a rule such as "no peanuts" to one call, or keep it with the cart.
+- **Picked:** keep it with the cart until the order is placed.
+- **Why:** the next dish must follow it too, also when another assistant forgets to send it again.
+
+### Forgiving names in /mcp
+
+- **Weighed:** refuse `dishId` and `qty`, or accept them.
+- **Picked:** accept. The published schema stays exact, only the check before it is forgiving.
+- **Why:** a stranger's model writes the calls. A refusal over a name helps nobody.
+
+### Where tables are updated
+
+- **Weighed:** by hand, in CI, or before each Vercel build.
+- **Picked:** before each build (`vercel-build`). Migrations only add things.
+- **Why:** Claude's workspace cannot reach the database, and nobody can forget the step.
