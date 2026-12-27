@@ -100,3 +100,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - Kadai Paneer was added, "jain" was said later, and only "make it 2" revealed that it no longer fitted.
 - The cart now marks such a dish with the reason as soon as the rule arrives. Ordering it was already refused.
+
+## 27 December 2026: suggestions by weather and time
+
+- The home screen now offers dishes for the hour in India, and puts spicy food first in rain and dessert first in heat.
+- With no weather it falls back to the hour alone.

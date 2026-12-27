@@ -206,3 +206,9 @@ Prompts are copied as written.
 - **Weighed:** allow several kitchens in one order, label other places, or suggest from one kitchen.
 - **Picked:** suggest from the cart's kitchen, in the server so other assistants get it too.
 - **Why:** one order, one delivery. **Cost:** less variety once something is in the cart.
+
+### Weather for suggestions
+
+- **Weighed:** a paid weather service, Open-Meteo, or the hour alone.
+- **Picked:** Open-Meteo, asked by the server with a 1.5 second limit, kept 15 minutes per city.
+- **Why:** no key and no location from the person. **Cost:** weather is for the city, and nothing shows when the service is slow.
