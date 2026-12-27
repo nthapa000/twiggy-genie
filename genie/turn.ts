@@ -10,6 +10,8 @@ import type { Choice } from './agent'
 import { confirm } from './confirm'
 import type { Event } from './events'
 import { plain, question } from './plain'
+import { press } from './press'
+import type { Press } from './press'
 import { prompt } from './prompt'
 import { save, say, start } from './session'
 import type { Session } from './session'
@@ -23,6 +25,7 @@ export type Turn = {
   chatId?: string
   // the yes button sends the id of the card it was on
   confirmId?: string
+  press?: Press
   models: Choice[]
   emit: (e: Event) => void
 }
@@ -63,19 +66,21 @@ export async function turn(t: Turn) {
   try {
     const s = await start(t.db, t.u, t.chatId, t.text, shop, t.emit)
     t.emit({ type: 'start', chat: s.id })
-    const press = t.confirmId !== undefined
+    const yes = t.confirmId !== undefined
     let spent = null
-    if (press && s.pending?.id !== t.confirmId) say(s, 'That card is out of date. Ask me to preview again.')
-    else if (press || (s.pending && isYes(t.text))) {
+    if (t.press) await press(s, t.press)
+    else if (yes && s.pending?.id !== t.confirmId) say(s, 'That card is out of date. Ask me to preview again.')
+    else if (yes || (s.pending && isYes(t.text))) {
       s.asked = false
       await confirm(s)
     } else spent = await answer(s, t.models)
     await save(s)
     // oldest first, so the reply sorts after the message
-    await t.db.insert(messages).values([
-      { chatId: s.id, role: 'user', text: t.text },
-      { chatId: s.id, role: 'assistant', text: s.spoken, tools: s.tools, ms: Date.now() - began, ...spent },
-    ])
+    if (!t.press)
+      await t.db.insert(messages).values([
+        { chatId: s.id, role: 'user', text: t.text },
+        { chatId: s.id, role: 'assistant', text: s.spoken, tools: s.tools, ms: Date.now() - began, ...spent },
+      ])
   } finally {
     await shop.close()
   }

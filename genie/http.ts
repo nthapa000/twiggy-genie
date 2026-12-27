@@ -6,9 +6,10 @@ import { hit } from '@/svc/limit'
 import { Oops } from '@/svc/oops'
 import type { Choice } from './agent'
 import type { Event } from './events'
+import type { Press } from './press'
 import { turn } from './turn'
 
-type Ask = { text: string; chat?: string; confirm?: string }
+type Ask = { text: string; chat?: string; confirm?: string; press?: Press }
 const DAILY = 500
 
 // a signed-in person, or a fresh guest so anyone can try at once
@@ -33,8 +34,10 @@ async function underCap(db: Db, models: Choice[]) {
 
 export async function reply(db: Db, req: Request, cookie: string, a: Ask & { city?: unknown }, models: Choice[]) {
   const { u, head } = await person(db, req, cookie, a.city)
-  await hit(db, `genie:${u.id}`, 20, 60)
-  const use = a.confirm ? [] : await underCap(db, models)
+  // buttons cost nothing to answer, so only words count against the limits
+  const words = !a.confirm && !a.press
+  if (words) await hit(db, `genie:${u.id}`, 20, 60)
+  const use = words ? await underCap(db, models) : []
   return stream(db, u, a, use, head)
 }
 
@@ -47,7 +50,7 @@ function stream(db: Db, u: User, a: Ask, models: Choice[], head: Record<string, 
       // a short-lived key, so Genie comes in through the same door as any agent
       const token = await mint(db, u.id, 'mcp', 1 / 48)
       try {
-        await turn({ db, u, token, text: a.text, chatId: a.chat, confirmId: a.confirm, models, emit })
+        await turn({ db, u, token, text: a.text, chatId: a.chat, confirmId: a.confirm, press: a.press, models, emit })
       } catch (e) {
         console.error('genie', e)
         emit({
