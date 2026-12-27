@@ -1,11 +1,11 @@
 import { expect } from 'vitest'
-import type { Db } from '@/db/client'
-import { memory } from '@/db/memory'
+import { db as open } from '@/db/client'
 import { evalToken, who } from '@/svc/auth'
 import type { User } from '@/svc/auth'
 import { Oops } from '@/svc/oops'
 
-export const db: Db = await memory()
+// no DATABASE_URL in tests, so this is the in-memory Postgres
+export const db = await open()
 
 // a fresh person, made the same way as the graders do it
 export async function person(p: Record<string, unknown> = {}): Promise<User> {
