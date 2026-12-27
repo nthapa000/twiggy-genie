@@ -30,6 +30,8 @@ export const users = pgTable('users', {
   lat: doublePrecision('lat').notNull(),
   lng: doublePrecision('lng').notNull(),
   kind: text('kind').$type<'person' | 'eval' | 'demo'>().notNull().default('person'),
+  // orders before this do not count for "your usual"
+  memoryFrom: at('memory_from').notNull().defaultNow(),
   createdAt: at('created_at').notNull().defaultNow(),
 })
 
@@ -169,6 +171,45 @@ export const orderItems = pgTable(
     qty: integer('qty').notNull(),
   },
   (t) => [primaryKey({ columns: [t.orderId, t.dishId, t.guestId] })],
+)
+
+export type Pending = { id: string; total: number; step: 1 | 2 }
+export type Offer = { dish_id: string; name: string; price: number; place: string }
+
+// what Genie must know between messages. Kept here, so a browser cannot change it
+export const chats = pgTable('chats', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  // the preview that a plain yes would place
+  pending: jsonb('pending').$type<Pending>(),
+  offered: jsonb('offered').$type<Offer[]>().notNull().default([]),
+  // true when Genie's last reply was a question, so it may not ask again
+  asked: boolean('asked').notNull().default(false),
+  // rules said in this chat, on top of the profile
+  diet: text('diet').$type<Diet>(),
+  avoid: text('avoid').array().notNull().default([]),
+})
+
+export const messages = pgTable(
+  'messages',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    chatId: text('chat_id')
+      .notNull()
+      .references(() => chats.id, { onDelete: 'cascade' }),
+    role: text('role').$type<'user' | 'assistant'>().notNull(),
+    text: text('text').notNull(),
+    // which model answered, and what it used
+    model: text('model'),
+    tools: integer('tools').notNull().default(0),
+    tokIn: integer('tok_in').notNull().default(0),
+    tokOut: integer('tok_out').notNull().default(0),
+    ms: integer('ms').notNull().default(0),
+    createdAt: at('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('messages_chat').on(t.chatId, t.id)],
 )
 
 export const rateLimits = pgTable(
