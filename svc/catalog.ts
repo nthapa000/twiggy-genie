@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { km, travel } from '@/core/eta'
 import { find } from '@/core/find'
+import { read } from '@/core/read'
 import type { Hit, Pick, Wish } from '@/core/find'
 import { check, tighten, unsure } from '@/core/guard'
 import type { Diet, Dish, Menu, Rules } from '@/core/types'
@@ -94,18 +95,18 @@ const inCity = async (db: Db, u: User) => (await menus(db)).filter((m) => m.plac
 
 export async function search(db: Db, u: User, body: unknown) {
   const q = parse(searchIn, body)
-  const spicy =
-    /\b(spicy|hot|teekha|tikha)\b/i.test(q.query ?? '') && !/\b(less|not|no|non)[ -]+(spicy|hot)\b/i.test(q.query ?? '')
+  const said = read(q.query)
   const wish: Wish = {
     query: q.query,
     cuisine: q.cuisine,
     maxPrice: q.max_price,
     minRating: q.min_rating,
     maxEta: q.max_eta_min,
-    minSpice: q.min_spice ?? (spicy ? 3 : undefined),
+    minSpice: q.min_spice,
     maxSpice: q.max_spice,
   }
-  const rules = rulesOf(u, { diet: q.diet, avoid: norm(q.avoid_allergens ?? []) })
+  // rules from the profile, the fields and the sentence, whichever is strictest
+  const rules = tighten(rulesOf(u, { diet: q.diet, avoid: norm(q.avoid_allergens ?? []) }), said)
   const all = await inCity(db, u)
   const f = find(all, wish, rules, u)
   const what = q.query ?? q.cuisine ?? 'that'
@@ -118,11 +119,14 @@ export async function search(db: Db, u: User, body: unknown) {
   } else if (none && f.closed.length > 0) {
     message = `${f.closed.map((p) => p.name).join(', ')} is closed now.`
     next = 'Say it is closed and offer the alternatives.'
+  } else if (none && f.cheapest !== null) {
+    message = `${u.city} has safe matches for "${what}", but not within these limits. The cheapest is ${f.cheapest} rupees and the quickest takes ${f.quickest} minutes.`
+    next = 'Say this honestly and ask which limit to relax, or offer the alternatives.'
   } else if (none) {
-    message = `No open kitchen in ${u.city} has ${what} within these limits.`
-    next = 'Say so honestly, then offer the alternatives or ask which limit to relax.'
+    message = `No open kitchen in ${u.city} has ${what}.`
+    next = `Say so honestly. Open here: ${f.kinds.join(', ')}. Offer the alternatives.`
   } else if (f.loose) {
-    message = `Nothing in ${u.city} matches "${what}" exactly. These are the nearest.`
+    message = `Nothing in ${u.city} matches "${what}" exactly${f.unknown.length ? ` (not on any menu: ${f.unknown.join(', ')})` : ''}. These are the nearest.`
     next = 'Say first that there is no exact match, then offer these.'
   }
   return {
