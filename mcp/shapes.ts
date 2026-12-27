@@ -84,6 +84,7 @@ const dish = z.object({
   allergens: z.array(z.string()),
   rating: z.number(),
   eta_min: z.number().optional(),
+  restaurant: z.string().optional().describe('set on alternatives, so each can be named'),
 })
 
 // every reply starts with these, so a stranger always knows where it stands

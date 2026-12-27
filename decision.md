@@ -188,3 +188,9 @@ Prompts are copied as written.
 - **Weighed:** answer them, block them with word lists, or tell the model to decline.
 - **Picked:** tell the model.
 - **Why:** word lists would block real orders. **Cost:** a model can still slip, and nothing unsafe depends on this rule.
+
+### A named place and a cuisine that disagree
+
+- **Weighed:** tell the model not to guess cuisines, or let the name win in code.
+- **Picked:** both, with the code as the one that counts.
+- **Why:** the model guessed "South Indian" from "Dosa Junction", a North Indian kitchen. **Cost:** a cuisine sent with a place name is ignored.
