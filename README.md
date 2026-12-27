@@ -93,9 +93,9 @@ Against the live site, run the `evals` workflow from the GitHub Actions tab. It 
 | G2 Preference memory | Built ("your usual", can be cleared) |
 | G3 Live tracking in chat | Built |
 | Hinglish | Basic |
-| Suggestions by time of day | Basic |
+| Suggestions by time and weather | Built |
 | Group orders by shared link (Safe Table) | Not built |
-| Voice, weather | Not built |
+| Voice | Not built |
 
 ## Setup
 
