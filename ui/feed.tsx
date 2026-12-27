@@ -1,7 +1,7 @@
 'use client'
 import type { Event, Plate } from '@/genie/events'
 import { rupees } from './api'
-import { Mark } from './mark'
+import { Food, Mark } from './mark'
 import { Track } from './track'
 import type { Genie, Turn } from './use-genie'
 
@@ -13,7 +13,7 @@ function Plates({ list, g }: { list: Plate[]; g: Genie }) {
     <ul className="divide-y divide-line border-b border-line">
       {list.map((p) => (
         <li key={p.dish_id} className="flex items-center gap-3 py-3">
-          <Mark />
+          <Food type={p.type} />
           <div className="min-w-0 flex-1">
             <p className="font-head text-xl leading-tight font-semibold">{p.name}</p>
             <p className="text-sm text-soft">
@@ -43,8 +43,9 @@ function Card({ c, g, live }: { c: Of<'preview'>; g: Genie; live: boolean }) {
       <p className="font-head text-2xl font-bold">{c.second ? 'Please check once more' : `From ${c.restaurant}`}</p>
       <ul className="mt-2">
         {c.lines.map((l) => (
-          <li key={l.dish_id} className="flex justify-between gap-3">
-            <span>
+          <li key={l.dish_id} className="flex items-center gap-2">
+            <Food type={l.type} />
+            <span className="flex-1">
               {l.quantity} × {l.name}
             </span>
             <span>{rupees(l.line_total)}</span>

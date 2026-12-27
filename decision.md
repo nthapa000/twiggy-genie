@@ -206,3 +206,10 @@ Prompts are copied as written.
 - **Weighed:** allow several kitchens in one order, label other places, or suggest from one kitchen.
 - **Picked:** suggest from the cart's kitchen, in the server so other assistants get it too.
 - **Why:** one order, one delivery. **Cost:** less variety once something is in the cart.
+
+## Food marks on dishes
+
+- Options: green for every dish (the bug), or one mark for each dish type.
+- Pick: green dot for veg, red triangle for meat, orange dot for egg.
+- Reason: the data already says which is which, and the screen showed chicken as veg.
+- Cost: one more colour. It appears only on food marks.

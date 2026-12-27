@@ -69,5 +69,7 @@ Eight tools should appear: `search_restaurants`, `get_menu`, `add_to_cart`, `vie
 
 ## If it fails
 
+- **`invalid_token` when you open `/mcp` in a browser**: this is correct. A browser sends no token. The address is for agents.
+
 - **401**: the token is missing, wrong or older than 7 days. Make a new one.
 - **No tools**: restart the app after saving the file, and check the address ends in `/mcp`.

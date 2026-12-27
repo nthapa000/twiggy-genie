@@ -1,11 +1,21 @@
 // everything the screen can be told, one JSON line each
-export type Plate = { dish_id: string; name: string; price: number; spice: number; place: string; eta?: number }
+type Food = 'veg' | 'egg' | 'nonveg'
+export type Plate = {
+  dish_id: string
+  name: string
+  price: number
+  spice: number
+  place: string
+  eta?: number
+  type: Food
+}
 export type Line = {
   dish_id: string
   name: string
   price: number
   quantity: number
   line_total: number
+  type: Food
   problem?: string
 }
 export type CartView = {
