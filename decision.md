@@ -146,3 +146,15 @@ Prompts are copied as written.
 - **Weighed:** by hand, in CI, or before each Vercel build.
 - **Picked:** before each build (`vercel-build`). Migrations only add things.
 - **Why:** Claude's workspace cannot reach the database, and nobody can forget the step.
+
+### Buttons on the screen
+
+- **Weighed:** turn a tap into a sentence for the model, or call the tool straight.
+- **Picked:** call the tool straight, through the same gate as speech.
+- **Why:** a tap is exact, costs nothing and works when no model does. Rules said in the chat still apply.
+
+### The first screen
+
+- **Weighed:** a landing page with a button, or the order box itself.
+- **Picked:** the order box. `/genie` sends you to it.
+- **Why:** a visitor can order with no account and no tour.

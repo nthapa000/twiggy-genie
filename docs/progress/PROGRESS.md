@@ -38,3 +38,13 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 ## First look, before the app
 
 <img src="../design/genie-laptop.png" width="760"> <img src="../design/table-phone.png" width="190">
+
+## 27 December 2026: Genie and the screens
+
+| Step | What was built |
+|---|---|
+| N-01 to N-05 | The agent as an MCP client, asking or acting decided in code, the yes gate, model fallback and ordering with no model |
+| Screens | Order box and live cart, order tracking, orders, profile with "your usual", sign up, log in, connect |
+
+- Driven in Chrome at 1280 and 360 px from first search to a placed order. The first pictures showed the phone cart bar covering the yes button, which was then fixed.
+- Not yet tried: a real model, the live site, voice.
