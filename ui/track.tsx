@@ -8,6 +8,7 @@ type Order = {
   restaurant: string
   total: number
   eta_min: number
+  left_min: number
   can_cancel: boolean
   timeline: Step[]
 }
@@ -48,7 +49,9 @@ export function Track({ id }: { id: string }) {
         {words(o.status)}
       </p>
       <p className="text-soft">
-        {o.restaurant}, {rupees(o.total)}, about {o.eta_min} min. Demo clock, so it moves fast.
+        {o.restaurant}, {rupees(o.total)}
+        {o.status === 'DELIVERED' || o.status === 'CANCELLED' ? '.' : `, about ${o.left_min} min left.`} Demo clock, so
+        it moves fast.
       </p>
       {o.status !== 'CANCELLED' && (
         <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-1">

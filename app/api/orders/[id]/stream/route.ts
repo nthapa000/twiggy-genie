@@ -4,7 +4,7 @@ import { track } from '@/svc/order'
 export const maxDuration = 300
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-// pushes the order's stage each time it changes. Ends when the food arrives
+// pushes the order each time its stage or minutes left change. Ends when the food arrives
 export const GET = api(async ({ db, u, p, req }) => {
   const first = await track(db, u, p.id)
   const enc = new TextEncoder()
@@ -14,13 +14,14 @@ export const GET = api(async ({ db, u, p, req }) => {
       gone = true
     },
     async start(c) {
-      let last = ''
+      let seen = ''
       let t = first
       const end = Date.now() + 280_000
       while (!gone && !req.signal.aborted && Date.now() < end) {
-        if (t.status !== last) c.enqueue(enc.encode(`data: ${JSON.stringify(t)}\n\n`))
-        last = t.status
-        if (last === 'DELIVERED' || last === 'CANCELLED') break
+        const now = `${t.status} ${t.left_min}`
+        if (now !== seen) c.enqueue(enc.encode(`data: ${JSON.stringify(t)}\n\n`))
+        seen = now
+        if (t.status === 'DELIVERED' || t.status === 'CANCELLED') break
         await wait(2000)
         t = await track(db, u, p.id)
       }

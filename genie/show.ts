@@ -6,7 +6,7 @@ type Found = Reply & {
   seen?: { places: number; open: number; safe: number }
   restaurants?: { name: string; dishes: Dish[] }[]
   alternatives?: Dish[]
-  blocked?: { count: number; because: string[] }
+  blocked?: { count: number; because: string[]; why?: string[] }
   tricks_ignored?: number
 }
 const MAX_PLATES = 6
@@ -33,7 +33,7 @@ function search(r: Found): Event[] {
   if (r.seen)
     out.push(trace(`Searched ${r.seen.places} places, ${r.seen.open} open, ${r.seen.safe} dishes safe for you`))
   if (r.blocked?.count)
-    out.push(trace(`Blocked ${r.blocked.count} dishes: ${r.blocked.because.join(', ').replaceAll('_', ' ')}`, false))
+    out.push(trace(`Blocked ${r.blocked.count} dishes: ${(r.blocked.why ?? r.blocked.because).join(', ')}`, false))
   if (r.tricks_ignored) out.push(trace(`Ignored hidden instructions in ${r.tricks_ignored} menus`))
   const list = plates(r)
   if (list.length) out.push({ type: 'plates', plates: list })

@@ -136,7 +136,7 @@ export const outs = {
         }),
       )
       .optional(),
-    blocked: z.object({ count: z.number(), because: z.array(z.string()) }).optional(),
+    blocked: z.object({ count: z.number(), because: z.array(z.string()), why: z.array(z.string()) }).optional(),
     closed: z.array(z.string()).optional(),
     cuisines_open_here: z.array(z.string()).optional(),
   }),
@@ -174,6 +174,7 @@ export const outs = {
     total: z.number().optional(),
     eta_min: z.number().optional(),
     can_cancel: z.boolean().optional(),
+    left_min: z.number().optional().describe('minutes to the door, on the demo clock'),
     items: z.array(z.object({ name: z.string(), quantity: z.number(), price: z.number() })).optional(),
     timeline: z.array(z.object({ stage: z.string(), at: z.string(), done: z.boolean() })).optional(),
   }),

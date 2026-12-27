@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { cartEta, km } from '@/core/eta'
-import { check, tighten } from '@/core/guard'
+import { because, check, tighten } from '@/core/guard'
 import { askAgain, total } from '@/core/money'
 import type { Diet, Dish, Place, Rules } from '@/core/types'
 import { norm } from '@/core/words'
@@ -86,6 +86,8 @@ export function present(u: User, f: Full) {
 export const view = (db: Db, u: User) =>
   db.transaction(async (tx) => told(present(u, await full(tx, u, await lock(tx, u)))))
 
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
 // refuses with the reason and with safe dishes to offer instead
 export async function refuse(db: Db, u: User, d: Dish, rules: Rules): Promise<void> {
   const v = check(d, rules)
@@ -93,7 +95,7 @@ export async function refuse(db: Db, u: User, d: Dish, rules: Rules): Promise<vo
   const all = (await menus(db)).filter((m) => m.place.city === u.city)
   throw new Oops(
     v.why[0]?.code ?? 'DIET_BLOCK',
-    v.why.map((w) => w.text).join(' '),
+    v.why.map((w) => `${w.text} ${capital(because(w.word, { diet: u.diet, avoid: norm(u.allergens) }))}.`).join(' '),
     'Do not add it. Tell the person why and offer one of the alternatives.',
     {
       alternatives: instead(all, u, rules, { query: d.name.replace(/\(.*\)/, '').trim() }),

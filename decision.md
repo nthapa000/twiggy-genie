@@ -194,3 +194,9 @@ Prompts are copied as written.
 - **Weighed:** tell the model not to guess cuisines, or let the name win in code.
 - **Picked:** both, with the code as the one that counts.
 - **Why:** the model guessed "South Indian" from "Dosa Junction", a North Indian kitchen. **Cost:** a cuisine sent with a place name is ignored.
+
+### Minutes left on an order
+
+- **Weighed:** keep the first estimate, count real minutes, or count down at the demo clock's speed.
+- **Picked:** the demo clock's speed.
+- **Why:** the order arrives in 210 seconds, so real minutes would still read 30 at delivery. **Cost:** a minute on screen passes in about six seconds.
