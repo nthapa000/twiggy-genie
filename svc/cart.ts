@@ -16,12 +16,15 @@ export type Row = { dish: Dish; qty: number; guest: string }
 export type Full = { cart: Cart; place: Place | null; rows: Row[]; rules: Rules }
 
 export const putIn = z.object({
-  dish_id: z.string().max(20),
+  dish_id: z.string().max(20).describe('such as D0001'),
   quantity: z.coerce.number().int().min(0).max(50).default(1),
   mode: z.enum(['add', 'set']).default('add'),
   diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional(),
   avoid_allergens: z.array(z.string()).max(20).optional(),
-  replace_cart: z.boolean().default(false),
+  replace_cart: z
+    .boolean()
+    .default(false)
+    .describe('empty a cart from another restaurant first. Ask the person before'),
 })
 
 // the open cart, locked until the transaction ends so two changes cannot mix

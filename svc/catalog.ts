@@ -61,14 +61,18 @@ const row = (h: Hit) => ({
 const spice = z.coerce.number().min(0).max(5).optional()
 const DIET = z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional()
 export const searchIn = z.object({
-  query: z.string().max(200).optional(),
-  cuisine: z.string().max(60).optional(),
-  diet: DIET,
-  avoid_allergens: z.array(z.string()).max(20).optional(),
-  max_price: z.coerce.number().positive().optional(),
+  query: z.string().max(200).optional().describe('dish, food or restaurant name, such as "paneer biryani"'),
+  cuisine: z
+    .string()
+    .max(60)
+    .optional()
+    .describe('such as South Indian, Chinese, Desserts, Biryani, North Indian, Seafood, Healthy, Street Food'),
+  diet: DIET.describe('only if stricter than the saved profile'),
+  avoid_allergens: z.array(z.string()).max(20).optional().describe('extra allergens for this search'),
+  max_price: z.coerce.number().positive().optional().describe('rupees for one dish'),
   min_rating: z.coerce.number().min(0).max(5).optional(),
-  max_eta_min: z.coerce.number().positive().optional(),
-  min_spice: spice,
+  max_eta_min: z.coerce.number().positive().optional().describe('minutes to the door'),
+  min_spice: spice.describe('0 mild to 5 very hot. Use 3 for spicy'),
   max_spice: spice,
   limit: z.coerce.number().int().min(1).max(20).default(5),
 })
@@ -138,7 +142,7 @@ export async function search(db: Db, u: User, body: unknown) {
 }
 
 export const menuIn = z.object({
-  restaurant_id: z.string().max(20),
+  restaurant_id: z.string().max(20).describe('such as R001'),
   query: z.string().max(200).optional(),
   max_price: z.coerce.number().positive().optional(),
   max_spice: spice,
