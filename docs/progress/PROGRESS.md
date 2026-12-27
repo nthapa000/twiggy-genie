@@ -116,3 +116,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 - A cart of only veg dishes now counts meat as checked. Other unlisted allergens still ask twice.
 - Every dish was drawn with a green mark, chicken too. Dishes, cart and order card now show veg, egg or meat.
 - The connect guide says why `/mcp` refuses a browser.
+
+## 27 December 2026: fuller connect steps
+
+- Connect agent is now four steps, with a button that tests the token, a copy button and steps for five apps.
+- The Claude Desktop block keeps the space out of the arguments, which Windows would split.
