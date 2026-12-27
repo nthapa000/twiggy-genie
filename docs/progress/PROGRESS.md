@@ -126,3 +126,8 @@ The story in order, newest at the bottom. Reasons are in [decision.md](../../dec
 
 - Connect agent is now four steps, with a button that tests the token, a copy button and steps for five apps.
 - The Claude Desktop block keeps the space out of the arguments, which Windows would split.
+
+## 27 December 2026: voice
+
+- A Speak button writes what you said into the box. Hear the reply reads the answer aloud.
+- Both appear only when the server has a Sarvam key.

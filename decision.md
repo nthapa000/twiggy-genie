@@ -219,3 +219,10 @@ Prompts are copied as written.
 - **Weighed:** a paid weather service, Open-Meteo, or the hour alone.
 - **Picked:** Open-Meteo, asked by the server with a 1.5 second limit, kept 15 minutes per city.
 - **Why:** no key and no location from the person. **Cost:** weather is for the city, and nothing shows when the service is slow.
+
+## Voice
+
+- Options: the browser's own speech feature, or Sarvam through our server.
+- Pick: Sarvam. The words fill the text box and the person presses Send.
+- Reason: better with Indian speech and Hinglish, and a misheard "yes" cannot place an order.
+- Cost: audio goes to Sarvam and each clip costs money, so calls are capped. Nothing is stored here.

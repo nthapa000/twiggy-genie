@@ -95,7 +95,7 @@ Against the live site, run the `evals` workflow from the GitHub Actions tab. It 
 | Hinglish | Basic |
 | Suggestions by time and weather | Built |
 | Group orders by shared link (Safe Table) | Not built |
-| Voice | Not built |
+| Voice | Built with Sarvam. Press Speak, check the words, press Send |
 
 ## Setup
 
